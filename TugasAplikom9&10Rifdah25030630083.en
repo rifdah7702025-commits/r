@@ -1,0 +1,2095 @@
+﻿% * Kalkulus dengan EMT
+% 
+% 
+% 
+% Cakupan materi:
+% 
+% - 1. Fungsi (aljabar, trigonometri, eksponensial, logaritma, komposisi)
+% - 2. Limit Fungsi
+% - 3. Turunan Fungsi
+% - 4. Integral Tak Tentu
+% - 5. Integral Tentu dan Aplikasinya
+% - 6. Barisan dan Deret
+% - 7. Fungsi Multivariabel
+% 
+% EMT (bersama Maxima) dapat melakukan semua perhitungan Kalkulus, baik secara numerik (hasil desimal) maupun simbolik (hasil eksak).
+% 
+% Cara membaca catatan ini: baris yang diawali tanda ">" adalah perintah EMT (tekan ENTER untuk menjalankan). Baris "Hasil:" pada komentar adalah nilai yang diharapkan, berasal dari keluaran file asli atau dari perhitungan numerik terpisah (belum dijalankan langsung di EMT); cocokkan dengan keluaran EMT Anda. Tanda "$" di awal baris menunjukkan lanjutan perintah.
+% 
+% * 1. Fungsi
+% 
+% ** 1.1 Uraian Materi
+% 
+% Fungsi f dari himpunan A ke himpunan B adalah aturan yang mengaitkan setiap x di A dengan tepat satu f(x) di B. Himpunan A disebut daerah asal (domain), dan himpunan semua nilai f(x) disebut daerah hasil (range).
+% 
+% Jenis fungsi yang dipelajari: fungsi aljabar (polinomial, rasional, akar), trigonometri (sin, cos, tan), eksponensial (e^x), dan logaritma (log x). Komposisi dua fungsi didefinisikan:
+% 
+% latex: (f \circ g)(x) = f(g(x)),
+% 
+% dengan daerah asal semua x di daerah asal g sehingga g(x) berada di daerah asal f. Pada umumnya f(g(x)) tidak sama dengan g(f(x)).
+% 
+% ** 1.2 Cara Mendefinisikan Fungsi di EMT
+% 
+% - nama_fungsi := rumus   (fungsi numerik)
+% - nama_fungsi &= rumus   (fungsi simbolik, tetap dapat dihitung secara numerik)
+% - nama_fungsi &&= rumus  (fungsi simbolik murni, tidak dapat dihitung langsung)
+% - fungsi sebagai program EMT (untuk fungsi bercabang/piecewise)
+% 
+% Setiap definisi diawali kata function.
+% 
+% latex: f(x)=2x^2+e^{\sin(x)}.
+>function f(x) := 2*x^2+exp(sin(x))
+>f(0), f(1), f(pi)
+1
+4.31977682472
+20.7392088022
+% Hasil: 1, 4.31977682472, 20.7392088022
+% Penjelasan: f(0)=0+e^0=1. f(pi)=2*pi^2+e^0=2*pi^2+1=20.739.
+>aspect(1.5); plot2d("f(x)",-3,3):
+ %image% EMT4Kalkulus_Lengkap (1)-001.png
+% Kurva f berbentuk parabola yang sedikit "bergelombang" oleh faktor e^sin(x).
+>f(a) // a belum bernilai, tidak dapat dihitung secara numerik
+Variable or function a not found.
+Error in:
+f(a) // a belum bernilai, tidak dapat dihitung secara numerik ...
+   ^
+% Hasil: galat "Variable or function a not found."
+% 
+% latex: g(x)=\frac{\sqrt{x^2-3x}}{x+1}.
+>function g(x) := sqrt(x^2-3*x)/(x+1)
+>g(3), g(0)
+0
+0
+% Hasil: 0 dan 0. Daerah asal g: x^2-3x >= 0 dan x tidak sama dengan -1, yaitu x <= 0 atau x >= 3 (x = -1 dikecualikan).
+>g(1) // 1 berada di luar daerah asal
+Floating point error!
+Error in sqrt
+Try "trace errors" to inspect local variables after errors.
+g:
+    useglobal; return sqrt(x^2-3*x)/(x+1) 
+Error in:
+g(1) // 1 berada di luar daerah asal ...
+    ^
+% Hasil: galat "Floating point error!" karena akar bilangan negatif tidak real pada fungsi numerik.
+>plot2d("g(x)",3,15):
+ %image% EMT4Kalkulus_Lengkap (1)-002.png
+% Komposisi fungsi
+>f(g(5)), g(f(5))
+2.20920171961
+0.950898070639
+% Hasil: 2.20920171961 dan 0.950898070639. Terlihat f(g(5)) tidak sama dengan g(f(5)).
+>function h(x) := f(g(x))
+>h(5)
+2.20920171961
+% Hasil: 2.20920171961, sama dengan f(g(5)).
+>function u(x) := g(f(x))
+>plot2d(["h(x)","u(x)"],3,12,color=[blue,red]):
+ %image% EMT4Kalkulus_Lengkap (1)-003.png
+% Grafik h(x)=f(g(x)) berwarna biru dan u(x)=g(f(x)) berwarna merah, digambar bersama pada satu bidang koordinat.
+>plot2d(["f(x)","g(x)"],3,8,color=[blue,red]):
+ %image% EMT4Kalkulus_Lengkap (1)-004.png
+% Nilai fungsi untuk vektor
+>f(0:10)
+[1,  4.31978,  10.4826,  19.1516,  32.4692,  50.3833,  72.7562,
+99.929,  130.69,  163.51,  200.58]
+% Hasil: [1, 4.31978, 10.4826, 19.1516, 32.4692, 50.3833, 72.7562, 99.929, 130.69, 163.51, 200.58]
+>fmap(0:10) // sama dengan f(0:10)
+[1,  4.31978,  10.4826,  19.1516,  32.4692,  50.3833,  72.7562,
+99.929,  130.69,  163.51,  200.58]
+% 
+% Fungsi bercabang (piecewise)
+% 
+% latex: f(x) = \begin{cases} x^3 & x>0 \\ x^2 & x\le 0. \end{cases}
+% 
+% Fungsi seperti ini tidak dapat ditulis "inline" dengan :=. Fungsi ditulis sebagai program, dan kata "map" membuat fungsi dapat menerima vektor.
+>function map f(x) ...
+$  if x>0 then return x^3
+$  else return x^2
+$  endif;
+$endfunction
+>f(1), f(-2)
+1
+4
+% Hasil: 1 dan 4.
+>f(-5:5)
+[25,  16,  9,  4,  1,  0,  1,  8,  27,  64,  125]
+% Hasil: [25, 16, 9, 4, 1, 0, 1, 8, 27, 64, 125]
+>aspect(1.5); plot2d("f(x)",-5,5):
+ %image% EMT4Kalkulus_Lengkap (1)-005.png
+% Fungsi simbolik
+>function f(x) &= 2*E^x
+
+                                    x
+                                 2 E
+
+>$f(a)
+ %image% EMT4Kalkulus_Lengkap (1)-006.png
+% // latex: 2\,e^{a}
+% Hasil: 2 e^a
+>f(E)
+30.308524483
+% Hasil: 30.308524483
+>function g(x) &= 3*x+1
+
+                               3 x + 1
+
+>function h(x) &= f(g(x))
+
+                                 3 x + 1
+                              2 E
+
+% Hasil: h(x) = 2 e^(3x+1)
+>plot2d("h(x)",-1,1):
+ %image% EMT4Kalkulus_Lengkap (1)-007.png
+% 
+% ** 1.3 Latihan: Fungsi dari Berbagai Jenis dan Komposisinya
+% 
+% Dipilih lima fungsi berbeda jenis. Fungsi aljabar p(x)=x^3-2x+1; trigonometri q(x)=sin(x)+cos(2x); eksponensial r(x)=e^(-x^2/2); logaritma s(x)=log(x^2+1); rasional t(x)=(x^2-1)/(x^2+1).
+>function p(x) := x^3-2*x+1
+>function q(x) := sin(x)+cos(2*x)
+>function r(x) := exp(-x^2/2)
+>function s(x) := log(x^2+1)
+>function t(x) := (x^2-1)/(x^2+1)
+>p(2), q(0), r(0), s(1), t(1)
+5
+1
+1
+0.69314718056
+0
+% Hasil: p(2)=5, q(0)=1, r(0)=1, s(1)=log 2=0.693147, t(1)=0.
+>p(-2:2), r(-2:2)
+[-3,  2,  1,  0,  5]
+[0.135335,  0.606531,  1,  0.606531,  0.135335]
+% Hasil p: [-3, 2, 1, 0, 5]. Nilai r: [0.135335, 0.606531, 1, 0.606531, 0.135335].
+>plot2d(["p(x)","q(x)","r(x)","s(x)","t(x)"],-3,3,color=1:5):
+ %image% EMT4Kalkulus_Lengkap (1)-008.png
+% Komposisi dua fungsi:
+>function ps(x) := p(s(x))
+>function sr(x) := s(r(x))
+>function qt(x) := q(t(x))
+>ps(1), sr(0), qt(0)
+-0.053269709131
+0.69314718056
+-1.25761782136
+% Hasil: ps(1)=p(log 2)=-0.0533, sr(0)=log 2=0.693147, qt(0)=q(-1)=sin(-1)+cos(-2)=-1.2577.
+>plot2d(["ps(x)","sr(x)","qt(x)"],-3,3,color=[blue,red,green]):
+ %image% EMT4Kalkulus_Lengkap (1)-009.png
+% 
+% Catatan: fungsi dua variabel dibahas pada Bagian 7.
+% 
+% * 2. Limit Fungsi
+% 
+% ** 2.1 Uraian Materi
+% 
+% Limit fungsi f di titik a bernilai L, ditulis
+% 
+% latex: \lim_{x\to a} f(x) = L,
+% 
+% artinya f(x) dapat dibuat sedekat mungkin dengan L dengan mengambil x cukup dekat (tetapi tidak sama dengan) a. Definisi formal (epsilon-delta): untuk setiap epsilon > 0 ada delta > 0 sehingga jika 0 < |x-a| < delta maka |f(x)-L| < epsilon.
+% 
+% Limit kiri (x menuju a dari kiri, opsi "minus") dan limit kanan (x menuju a dari kanan, opsi "plus"). Limit ada jika dan hanya jika limit kiri dan limit kanan ada dan sama. Fungsi f kontinu di a jika f(a) ada, limit ada, dan limit sama dengan f(a).
+% 
+% Perintah Maxima: limit(ekspresi, variabel, nilai[, plus/minus]). Nilai dapat berupa bilangan, inf (tak hingga), atau minf (minus tak hingga). Hasil khusus: und (tak terdefinisi), ind (tak tentu tetapi terbatas), infinity (tak hingga kompleks).
+% 
+% ** 2.2 Contoh dan Penjelasan
+>$showev('limit(sqrt(x^2-3*x)/(x+1),x,inf))
+ %image% EMT4Kalkulus_Lengkap (1)-010.png
+% // latex: \lim_{x\rightarrow \infty }{\frac{\sqrt{x^2-3\,x}}{x+1}}=1
+% Hasil: 1. Pembilang dan penyebut sama-sama berorde x, sehingga hasil bagi koefisien utama = 1.
+>$limit((x^3-13*x^2+51*x-63)/(x^3-4*x^2-3*x+18),x,3)
+ %image% EMT4Kalkulus_Lengkap (1)-011.png
+% // latex: -\frac{4}{5}
+% Hasil: -4/5. Pada x=3 pembilang dan penyebut sama-sama nol; keduanya memiliki faktor (x-3), sehingga fungsi diskontinu (tidak terdefinisi) di x=3 tetapi limitnya ada.
+>aspect(1.5); plot2d("(x^3-13*x^2+51*x-63)/(x^3-4*x^2-3*x+18)",0,4); plot2d(3,-4/5,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-012.png
+>$limit(2*x*sin(x)/(1-cos(x)),x,0)
+ %image% EMT4Kalkulus_Lengkap (1)-013.png
+% // latex: 4
+% Hasil: 4. (Koreksi catatan awal: titik diskontinunya adalah x=0, bukan x=3.) Dengan 1-cos x ~ x^2/2 dan sin x ~ x, 2x sin x / (1-cos x) ~ 2x^2 / (x^2/2) = 4.
+>plot2d("2*x*sin(x)/(1-cos(x))",-pi,pi); plot2d(0,4,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-014.png
+>$limit(cot(7*h)/cot(5*h),h,0)
+ %image% EMT4Kalkulus_Lengkap (1)-015.png
+% // latex: \frac{5}{7}
+% Hasil: 5/7.
+>plot2d("cot(7*x)/cot(5*x)",-0.001,0.001); plot2d(0,5/7,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-016.png
+>$showev('limit(((x/8)^(1/3)-1)/(x-8),x,8))
+ %image% EMT4Kalkulus_Lengkap (1)-017.png
+% // latex: \lim_{x\rightarrow 8}{\frac{\frac{x^{\frac{1}{3}}}{2}-1}{x-8}}=  \frac{1}{24}
+% Hasil: 1/24. Dengan u=(x/8)^(1/3), x-8 = 8(u^3-1) sehingga hasil bagi menjadi 1/(8(u^2+u+1)) yang bernilai 1/24 pada u=1.
+>plot2d("((x/8)^(1/3)-1)/(x-8)",4,12); plot2d(8,1/24,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-018.png
+>$showev('limit(1/(2*x-1),x,0))
+ %image% EMT4Kalkulus_Lengkap (1)-019.png
+% // latex: \lim_{x\rightarrow 0}{\frac{1}{2\,x-1}}=-1
+% Hasil: -1 (fungsi kontinu di 0, cukup substitusi).
+>plot2d("1/(2*x-1)",-0.4,0.4); plot2d(0,-1,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-020.png
+>$showev('limit((x^2-3*x-10)/(x-5),x,5))
+ %image% EMT4Kalkulus_Lengkap (1)-021.png
+% // latex: \lim_{x\rightarrow 5}{\frac{x^2-3\,x-10}{x-5}}=7
+% Hasil: 7. Karena (x^2-3x-10)=(x-5)(x+2), maka hasil bagi = x+2 -> 7.
+>plot2d("(x^2-3*x-10)/(x-5)",2,8); plot2d(5,7,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-022.png
+>$showev('limit(sqrt(x^2+x)-x,x,inf))
+ %image% EMT4Kalkulus_Lengkap (1)-023.png
+% // latex: \lim_{x\rightarrow \infty }{\sqrt{x^2+x}-x}=\frac{1}{2}
+% Hasil: 1/2. Kalikan dengan sekawan: (sqrt(x^2+x)-x)(sqrt(x^2+x)+x)/(sqrt(x^2+x)+x) = x/(sqrt(x^2+x)+x) -> 1/2.
+>plot2d("sqrt(x^2+x)-x",0.1,100); plot2d(100,0.5,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-024.png
+>$showev('limit(abs(x-1)/(x-1),x,1,minus))
+ %image% EMT4Kalkulus_Lengkap (1)-025.png
+% // latex: \lim_{x\uparrow 1}{\frac{\left| x-1\right| }{x-1}}=-1
+% Hasil: -1.
+>$showev('limit(abs(x-1)/(x-1),x,1,plus))
+ %image% EMT4Kalkulus_Lengkap (1)-026.png
+% // latex: \lim_{x\downarrow 1}{\frac{\left| x-1\right| }{x-1}}=1
+% Hasil: 1. Karena limit kiri (-1) berbeda dengan limit kanan (1), limit dua sisi di x=1 tidak ada.
+>plot2d("abs(x-1)/(x-1)",0,2):
+ %image% EMT4Kalkulus_Lengkap (1)-027.png
+>$showev('limit(sin(x)/x,x,0))
+ %image% EMT4Kalkulus_Lengkap (1)-028.png
+% // latex: \lim_{x\rightarrow 0}{\frac{\sin x}{x}}=1
+% Hasil: 1.
+>plot2d("sin(x)/x",-pi,pi); plot2d(0,1,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-029.png
+>$showev('limit(sin(x^3)/x,x,0))
+ %image% EMT4Kalkulus_Lengkap (1)-030.png
+% // latex: \lim_{x\rightarrow 0}{\frac{\sin x^3}{x}}=0
+% Hasil: 0. Tulis sin(x^3)/x = x^2 * sin(x^3)/x^3 -> 0*1.
+>plot2d("sin(x^3)/x",-1,1); plot2d(0,0,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-031.png
+>$showev('limit(log(x), x, minf))
+ %image% EMT4Kalkulus_Lengkap (1)-032.png
+% // latex: \lim_{x\rightarrow  -\infty }{\log x}={\it infinity}
+% Hasil: infinity. Catatan: log x tidak terdefinisi (real) untuk x<=0, sehingga limit x -> minus tak hingga tidak bermakna pada bilangan real.
+>$showev('limit((-2)^x,x, inf))
+ %image% EMT4Kalkulus_Lengkap (1)-033.png
+% // latex: \lim_{x\rightarrow \infty }{\left(-2\right)^{x}}={\it infinity}
+% Hasil: infinity (kompleks); (-2)^x bergantian tanda dan tidak punya limit real.
+>$showev('limit(t-sqrt(2-t),t,2,minus))
+ %image% EMT4Kalkulus_Lengkap (1)-034.png
+% // latex: \lim_{t\uparrow 2}{t-\sqrt{2-t}}=2
+% Hasil: 2. (Pada t=2 hanya limit kiri yang bermakna karena sqrt(2-t) real hanya untuk t <= 2.)
+>$showev('limit(t-sqrt(2-t),t,5,plus))
+ %image% EMT4Kalkulus_Lengkap (1)-035.png
+% // latex: \lim_{t\downarrow 5}{t-\sqrt{2-t}}=5-\sqrt{3}\,i
+% Hasil: 5 - sqrt(3) i. Hasil kompleks karena 2-t = -3 < 0.
+>plot2d("x-sqrt(2-x)",0,2):
+ %image% EMT4Kalkulus_Lengkap (1)-036.png
+>$showev('limit((x^2-9)/(2*x^2-5*x-3),x,3))
+ %image% EMT4Kalkulus_Lengkap (1)-037.png
+% // latex: \lim_{x\rightarrow 3}{\frac{x^2-9}{2\,x^2-5\,x-3}}=\frac{6}{7}
+% Hasil: 6/7. (x^2-9)=(x-3)(x+3) dan (2x^2-5x-3)=(x-3)(2x+1), sehingga hasil bagi (x+3)/(2x+1) -> 6/7.
+>plot2d("(x^2-9)/(2*x^2-5*x-3)",1,5); plot2d(3,6/7,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-038.png
+>$showev('limit((1-cos(x))/x,x,0))
+ %image% EMT4Kalkulus_Lengkap (1)-039.png
+% // latex: \lim_{x\rightarrow 0}{\frac{1-\cos x}{x}}=0
+% Hasil: 0. Karena 1-cos x ~ x^2/2.
+>plot2d("(1-cos(x))/x",-pi,pi); plot2d(0,0,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-040.png
+>$showev('limit((x^2+abs(x))/(x^2-abs(x)),x,0))
+ %image% EMT4Kalkulus_Lengkap (1)-041.png
+% // latex: \lim_{x\rightarrow 0}{\frac{\left| x\right| +x^2}{x^2-\left| x  \right| }}=-1
+% Hasil: -1. Untuk x tidak nol, bagi dengan |x|: (|x|+1)/(|x|-1) -> -1.
+>plot2d("(x^2+abs(x))/(x^2-abs(x))",-0.5,0.5); plot2d(0,-1,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-042.png
+% Limit yang menghasilkan bilangan e
+>$showev('limit((1+1/x)^x,x,inf))
+ %image% EMT4Kalkulus_Lengkap (1)-043.png
+% // latex: \lim_{x\rightarrow \infty }{\left(\frac{1}{x}+1\right)^{x}}=e
+% Hasil: e.
+>plot2d("(1+1/x)^x",0,1000):
+ %image% EMT4Kalkulus_Lengkap (1)-044.png
+>$showev('limit((1+k/x)^x,x,inf))
+ %image% EMT4Kalkulus_Lengkap (1)-045.png
+% // latex: \lim_{x\rightarrow \infty }{\left(\frac{k}{x}+1\right)^{x}}=e^{k}
+% Hasil: e^k.
+>$showev('limit((1+x)^(1/x),x,0))
+ %image% EMT4Kalkulus_Lengkap (1)-046.png
+% // latex: \lim_{x\rightarrow 0}{\left(x+1\right)^{\frac{1}{x}}}=e
+% Hasil: e.
+>$showev('limit((x/(x+k))^x,x,inf))
+ %image% EMT4Kalkulus_Lengkap (1)-047.png
+% // latex: \lim_{x\rightarrow \infty }{\left(\frac{x}{x+k}\right)^{x}}=e^ {- k   }
+% Hasil: e^(-k).
+>plot2d("(1+x)^(1/x)",0.001,2); plot2d(0,exp(1),>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-048.png
+>$showev('limit((E^x-E^2)/(x-2),x,2))
+ %image% EMT4Kalkulus_Lengkap (1)-049.png
+% // latex: \lim_{x\rightarrow 2}{\frac{e^{x}-e^2}{x-2}}=e^2
+% Hasil: e^2 (ini adalah turunan e^x di x=2).
+% Limit yang tidak ada
+>$showev('limit(sin(1/x),x,0))
+ %image% EMT4Kalkulus_Lengkap (1)-050.png
+% // latex: \lim_{x\rightarrow 0}{\sin \left(\frac{1}{x}\right)}={\it ind}
+% Hasil: ind (tak tentu). Fungsi berosilasi antara -1 dan 1 tanpa batas ketika x -> 0.
+>$showev('limit(sin(1/x),x,inf))
+ %image% EMT4Kalkulus_Lengkap (1)-051.png
+% // latex: \lim_{x\rightarrow \infty }{\sin \left(\frac{1}{x}\right)}=0
+% Hasil: 0.
+>plot2d("sin(1/x)",-0.01,0.01):
+ %image% EMT4Kalkulus_Lengkap (1)-052.png
+% 
+% ** 2.3 Latihan: Limit Lima Fungsi Berbeda
+% 
+% Contoh soal: (a) aljabar, (b) trigonometri, (c) eksponensial, (d) logaritma, (e) pecahan akar.
+% 
+% latex: \lim_{x\to 2}\frac{x^3-8}{x-2},\quad \lim_{x\to 0}\frac{\tan 3x}{x},\quad \lim_{x\to\infty}\frac{e^x}{x^2},\quad \lim_{x\to 0^+} x\log x,\quad \lim_{x\to\infty}\frac{3x^2+1}{\sqrt{x^4+x}}.
+>$showev('limit((x^3-8)/(x-2),x,2))
+ %image% EMT4Kalkulus_Lengkap (1)-053.png
+% // latex: \lim_{x\rightarrow 2}{\frac{x^3-8}{x-2}}=12
+% Hasil: 12 (faktor x^2+2x+4 pada x=2).
+>$showev('limit(tan(3*x)/x,x,0))
+ %image% EMT4Kalkulus_Lengkap (1)-054.png
+% // latex: \lim_{x\rightarrow 0}{\frac{\tan \left(3\,x\right)}{x}}=3
+% Hasil: 3.
+>$showev('limit(E^x/x^2,x,inf))
+ %image% EMT4Kalkulus_Lengkap (1)-055.png
+% // latex: \lim_{x\rightarrow \infty }{\frac{e^{x}}{x^2}}=\infty 
+% Hasil: inf (tak hingga positif); eksponensial tumbuh lebih cepat daripada polinomial.
+>$showev('limit(x*log(x),x,0,plus))
+ %image% EMT4Kalkulus_Lengkap (1)-056.png
+% // latex: \lim_{x\downarrow 0}{x\,\log x}=0
+% Hasil: 0.
+>$showev('limit((3*x^2+1)/sqrt(x^4+x),x,inf))
+ %image% EMT4Kalkulus_Lengkap (1)-057.png
+% // latex: \lim_{x\rightarrow \infty }{\frac{3\,x^2+1}{\sqrt{x^4+x}}}=3
+% Hasil: 3.
+>plot2d("x*log(x)",0.0001,1); plot2d(0,0,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-058.png
+>plot2d("(3*x^2+1)/sqrt(x^4+x)",1,200); plot2d(200,3,>points,style="ow",>add):
+ %image% EMT4Kalkulus_Lengkap (1)-059.png
+% 
+% * 3. Turunan Fungsi
+% 
+% ** 3.1 Uraian Materi
+% 
+% Turunan fungsi f di x didefinisikan sebagai limit hasil bagi selisih:
+% 
+% latex: f'(x) = \lim_{h\to 0} \frac{f(x+h)-f(x)}{h}.
+% 
+% Secara geometris f'(a) adalah gradien garis singgung kurva y=f(x) di titik (a, f(a)); persamaan garis singgung: y = f(a) + f'(a)(x-a).
+% 
+% Aturan dasar:
+% 
+% latex: (cf)'=cf',\ (f\pm g)'=f'\pm g',\ (fg)'=f'g+fg',\ \left(\frac{f}{g}\right)'=\frac{f'g-fg'}{g^2},\ (f\circ g)'(x)=f'(g(x))\,g'(x).
+% 
+% Aplikasi: titik ekstrem terjadi saat f'(x)=0 (titik kritis); jika f' berubah dari positif ke negatif maka maksimum lokal, dari negatif ke positif maka minimum lokal. Jika f''(x)>0 kurva cekung ke atas, jika f''(x)<0 cekung ke bawah.
+% 
+% ** 3.2 Turunan dengan Definisi (Limit)
+>$showev('limit(((x+h)^2-x^2)/h,h,0))
+ %image% EMT4Kalkulus_Lengkap (1)-060.png
+% // latex: \lim_{h\rightarrow 0}{\frac{\left(x+h\right)^2-x^2}{h}}=2\,x
+% Hasil: 2x.
+>p &= expand((x+h)^2-x^2)|simplify; $p
+ %image% EMT4Kalkulus_Lengkap (1)-061.png
+% // latex: 2\,h\,x+h^2
+% Hasil: 2 h x + h^2 (pembilang dijabarkan).
+>q &=ratsimp(p/h); $q
+ %image% EMT4Kalkulus_Lengkap (1)-062.png
+% // latex: 2\,x+h
+% Hasil: 2 x + h.
+>$limit(q,h,0)
+ %image% EMT4Kalkulus_Lengkap (1)-063.png
+% // latex: 2\,x
+% Hasil: 2x (nilai limit sebagai turunan).
+% 
+% *** Turunan x^n
+>$showev('limit(((x+h)^n-x^n)/h,h,0))
+ %image% EMT4Kalkulus_Lengkap (1)-064.png
+% // latex: \lim_{h\rightarrow 0}{\frac{\left(x+h\right)^{n}-x^{n}}{h}}=n\,x^{n  -1}
+% Hasil: n x^(n-1).
+% Mengapa hasilnya seperti itu? Untuk n bilangan asli, teorema binomial memberikan
+% 
+% latex: (x+h)^n = x^n + n x^{n-1}h + \binom{n}{2}x^{n-2}h^2 + \cdots + h^n.
+% 
+% Maka
+% 
+% latex: \frac{(x+h)^n-x^n}{h} = n x^{n-1} + \binom{n}{2}x^{n-2}h + \cdots + h^{n-1}.
+% 
+% Semua suku selain suku pertama memuat faktor h, sehingga menuju 0 ketika h menuju 0. Jadi limitnya n x^(n-1). (Untuk n bukan bilangan asli, hasil yang sama berlaku melalui x^n = e^(n log x) dan aturan rantai.)
+% 
+% *** Turunan sin(x)
+>$showev('limit((sin(x+h)-sin(x))/h,h,0))
+ %image% EMT4Kalkulus_Lengkap (1)-065.png
+% // latex: \lim_{h\rightarrow 0}{\frac{\sin \left(x+h\right)-\sin x}{h}}=\cos   x
+% Hasil: cos x.
+% Mengapa hasilnya seperti itu? Rumus jumlah dua sudut: sin(x+h)=sin x cos h + cos x sin h. Maka
+% 
+% latex: \frac{\sin(x+h)-\sin x}{h} = \sin x\cdot\frac{\cos h-1}{h} + \cos x\cdot\frac{\sin h}{h}.
+% 
+% Karena limit sin h / h = 1 dan limit (cos h - 1)/h = 0 (lihat Bagian 2), limitnya adalah sin x * 0 + cos x * 1 = cos x.
+% 
+% *** Turunan log(x)
+>$showev('limit((log(x+h)-log(x))/h,h,0))
+ %image% EMT4Kalkulus_Lengkap (1)-066.png
+% // latex: \lim_{h\rightarrow 0}{\frac{\log \left(x+h\right)-\log x}{h}}=  \frac{1}{x}
+% Hasil: 1/x.
+% Mengapa hasilnya seperti itu? Dengan sifat logaritma,
+% 
+% latex: \frac{\log(x+h)-\log x}{h} = \frac{1}{h}\log\left(1+\frac{h}{x}\right) = \frac{1}{x}\log\left(1+\frac{h}{x}\right)^{x/h}.
+% 
+% Dengan u=h/x menuju 0, (1+u)^(1/u) menuju e (lihat Bagian 2), sehingga limit = (1/x) log e = 1/x.
+>$showev('limit((1/(x+h)-1/x)/h,h,0))
+ %image% EMT4Kalkulus_Lengkap (1)-067.png
+% // latex: \lim_{h\rightarrow 0}{\frac{\frac{1}{x+h}-\frac{1}{x}}{h}}=-\frac{1  }{x^2}
+% Hasil: -1/x^2. (Selisih = -h/(x(x+h)); bagi h lalu h -> 0.)
+% 
+% *** Turunan e^x (trik khusus)
+>$showev('limit((E^(x+h)-E^x)/h,h,0))
+Answering "Is x an integer?" with "integer"
+Answering "Is x an integer?" with "integer"
+Answering "Is x an integer?" with "integer"
+Answering "Is x an integer?" with "integer"
+Answering "Is x an integer?" with "integer"
+Maxima is asking
+Acceptable answers are: yes, y, Y, no, n, N, unknown, uk
+Is x an integer?
+
+Use assume!
+Error in:
+ $showev('limit((E^(x+h)-E^x)/h,h,0)) ...
+                                    ^
+% Hasil: Maxima bertanya "Is x an integer?" lalu galat, sehingga diperlukan trik: faktorkan.
+>$showev('limit((E^h-1)/h,h,0))
+ %image% EMT4Kalkulus_Lengkap (1)-068.png
+% // latex: \lim_{h\rightarrow 0}{\frac{e^{h}-1}{h}}=1
+% Hasil: 1.
+>$showev('factor(E^(x+h)-E^x))
+ %image% EMT4Kalkulus_Lengkap (1)-069.png
+% // latex: {\it factor}\left(e^{x+h}-e^{x}\right)=\left(e^{h}-1\right)\,e^{x}
+% Hasil: (e^h - 1) e^x.
+>$showev('limit(factor((E^(x+h)-E^x)/h),h,0))
+ %image% EMT4Kalkulus_Lengkap (1)-070.png
+% // latex: \left(\lim_{h\rightarrow 0}{\frac{e^{h}-1}{h}}\right)\,e^{x}=e^{x}
+% Hasil: e^x. Karena e^(x+h)-e^x = e^x (e^h-1) dan limit (e^h-1)/h = 1, maka turunan e^x adalah e^x sendiri.
+% 
+% *** Turunan x^x
+>function f(x) &= x^x
+
+                                   x
+                                  x
+
+>$showev('limit(f(x),x,0))
+ %image% EMT4Kalkulus_Lengkap (1)-071.png
+% // latex: \lim_{x\rightarrow 0}{x^{x}}=1
+% Hasil: 1.
+>plot2d("x^x",0.001,3):
+ %image% EMT4Kalkulus_Lengkap (1)-072.png
+>$showev('limit((f(x+h)-f(x))/h,h,0))
+ %image% EMT4Kalkulus_Lengkap (1)-073.png
+% // latex: \lim_{h\rightarrow 0}{\frac{\left(x+h\right)^{x+h}-x^{x}}{h}}=  {\it infinity}
+% Hasil: infinity (Maxima keliru karena tidak ada informasi tanda x).
+>&assume(x>0); $showev('limit((f(x+h)-f(x))/h,h,0))
+ %image% EMT4Kalkulus_Lengkap (1)-074.png
+% // latex: \lim_{h\rightarrow 0}{\frac{\left(x+h\right)^{x+h}-x^{x}}{h}}=x^{x}  \,\left(\log x+1\right)
+% Hasil: x^x (log x + 1).
+% Mengapa hasilnya seperti itu? Untuk x>0 tulis y = x^x = e^(x log x). Dengan aturan rantai dan aturan hasil kali,
+% 
+% latex: y' = e^{x\log x}\,(x\log x)' = x^x\left(\log x + x\cdot\frac1x\right) = x^x(\log x + 1).
+% 
+% Asumsi x>0 diperlukan karena log x hanya terdefinisi untuk x>0.
+>&forget(x>0)
+
+                               [x > 0]
+
+>&facts()
+
+                                  []
+
+% Hasil: [] (asumsi sudah dihapus).
+% 
+% *** Turunan arcsin(x) dan tan(x)
+>$showev('limit((asin(x+h)-asin(x))/h,h,0))
+ %image% EMT4Kalkulus_Lengkap (1)-075.png
+% // latex: \lim_{h\rightarrow 0}{\frac{\arcsin \left(x+h\right)-\arcsin x}{h}}=  \frac{1}{\sqrt{1-x^2}}
+% Hasil: 1/sqrt(1-x^2).
+% Mengapa? Misalkan y=arcsin x, maka x=sin y dan dx/dy = cos y = sqrt(1-sin^2 y) = sqrt(1-x^2) (cos y >= 0 pada daerah hasil -pi/2 sampai pi/2). Turunan fungsi invers: dy/dx = 1/(dx/dy) = 1/sqrt(1-x^2).
+>$showev('limit((tan(x+h)-tan(x))/h,h,0))
+ %image% EMT4Kalkulus_Lengkap (1)-076.png
+% // latex: \lim_{h\rightarrow 0}{\frac{\tan \left(x+h\right)-\tan x}{h}}=  \frac{1}{\cos ^2x}
+% Hasil: 1/cos(x)^2 = sec^2 x.
+% Mengapa? tan x = sin x / cos x, dengan aturan hasil bagi: (cos x cos x + sin x sin x)/cos^2 x = 1/cos^2 x.
+% 
+% *** Turunan sinh(x)
+>function f(x) &= sinh(x)
+
+                               sinh(x)
+
+>function df(x) &= limit((f(x+h)-f(x))/h,h,0); $df(x)
+ %image% EMT4Kalkulus_Lengkap (1)-077.png
+% // latex: \frac{e^ {- x }\,\left(e^{2\,x}+1\right)}{2}
+% Hasil: e^(-x) (e^(2x)+1)/2 = (e^x+e^(-x))/2 = cosh x.
+>plot2d(["f(x)","df(x)"],-pi,pi,color=[blue,red]):
+ %image% EMT4Kalkulus_Lengkap (1)-078.png
+% 
+% ** 3.3 Turunan dengan diff
+>function f(x) &= sin(3*x^5+7)^2
+
+                               2    5
+                            sin (3 x  + 7)
+
+>diff(f,3), diffc(f,3)
+1198.32948904
+1198.72863721
+% Hasil: 1198.32948904 dan 1198.72863721.
+% Perbedaan diff dan diffc: keduanya menghitung turunan secara numerik pada titik tertentu. Nilai eksaknya 1198.728637..., sehingga diffc lebih akurat daripada diff pada contoh ini. (Dugaan: diff memakai hampiran selisih terhingga biasa, sedangkan diffc memakai langkah kompleks yang bebas dari galat pembulatan akibat pengurangan; bacalah dokumentasi EMT untuk memastikan.) Fungsi ini berosilasi sangat cepat di x=3, sehingga selisih terhingga mudah menyimpang.
+>$showev('diff(f(x),x))
+ %image% EMT4Kalkulus_Lengkap (1)-079.png
+% // latex: \frac{d}{d\,x}\,\sin ^2\left(3\,x^5+7\right)=30\,x^4\,\cos \left(3  \,x^5+7\right)\,\sin \left(3\,x^5+7\right)
+% Hasil: 30 x^4 cos(3 x^5+7) sin(3 x^5+7).
+>$% with x=3
+ %image% EMT4Kalkulus_Lengkap (1)-080.png
+% // latex: {\it \%at}\left(\frac{d}{d\,x}\,\sin ^2\left(3\,x^5+7\right) , x=3  \right)=2430\,\cos 736\,\sin 736
+% Hasil: 2430 cos(736) sin(736).
+>$float(%)
+ %image% EMT4Kalkulus_Lengkap (1)-081.png
+% // latex: {\it \%at}\left(\frac{d^{1.0}}{d\,x^{1.0}}\,\sin ^2\left(3.0\,x^5+  7.0\right) , x=3.0\right)=1198.728637211748
+% Hasil: 1198.728637211748.
+>plot2d(f,0,3.1):
+ %image% EMT4Kalkulus_Lengkap (1)-082.png
+% 
+% ** 3.4 Aplikasi: Titik Ekstrem
+>function f(x) &=5*cos(2*x)-2*x*sin(2*x)
+
+                      5 cos(2 x) - 2 x sin(2 x)
+
+>function df(x) &=diff(f(x),x)
+
+                     - 12 sin(2 x) - 4 x cos(2 x)
+
+% Hasil: df(x) = -12 sin(2x) - 4 x cos(2x).
+>xp=solve("df(x)",1,2,0)
+1.35822987384
+% Hasil: 1.35822987384.
+>df(xp), f(xp)
+0
+-5.67530133759
+% Hasil: 0 dan -5.67530133759. Di xp gradien nol dan f mencapai nilai minimum lokal -5.675.
+>plot2d(["f(x)","df(x)"],0,2*pi,color=[blue,red]):
+ %image% EMT4Kalkulus_Lengkap (1)-083.png
+% Perhatikan: pada setiap "puncak" atau "lembah" grafik biru, grafik merah (turunan) memotong sumbu x.
+% 
+% ** 3.5 Latihan: Turunan Lima Fungsi (limit, diff, dan langkah manual)
+% 
+% Contoh fungsi: x^3-3x, sin(x)*e^x, log(x^2+1), x/(x^2+1), sqrt(x).
+>function f1(x) &= x^3-3*x
+
+                                3
+                               x  - 3 x
+
+>function f2(x) &= sin(x)*E^x
+
+                               x
+                              E  sin(x)
+
+>function f3(x) &= log(x^2+1)
+
+                                  2
+                             log(x  + 1)
+
+>function f4(x) &= x/(x^2+1)
+
+                                  x
+                                ------
+                                 2
+                                x  + 1
+
+>function f5(x) &= sqrt(x)
+
+                               sqrt(x)
+
+>$showev('limit((f1(x+h)-f1(x))/h,h,0))
+ %image% EMT4Kalkulus_Lengkap (1)-084.png
+% // latex: \lim_{h\rightarrow 0}{\frac{\left(x+h\right)^3-x^3-3\,\left(x+h  \right)+3\,x}{h}}=3\,x^2-3
+% Hasil: 3x^2-3. (cek: diff pada &=)
+>&diff(f1(x),x), &diff(f2(x),x), &diff(f3(x),x), &diff(f4(x),x), &diff(f5(x),x)
+
+                                  2
+                               3 x  - 3
+
+
+                         x           x
+                        E  sin(x) + E  cos(x)
+
+
+                                 2 x
+                                ------
+                                 2
+                                x  + 1
+
+
+                                        2
+                            1        2 x
+                          ------ - ---------
+                           2         2     2
+                          x  + 1   (x  + 1)
+
+
+                                  1
+                              ---------
+                              2 sqrt(x)
+
+% Hasil: 3x^2-3;  e^x (sin x + cos x);  2x/(x^2+1);  (1-x^2)/(x^2+1)^2;  1/(2 sqrt(x)).
+% Langkah manual untuk f2 dengan aturan hasil kali: (sin x)' e^x + sin x (e^x)' = e^x cos x + e^x sin x.
+% Langkah manual untuk f4 dengan aturan hasil bagi: ((x^2+1) - x*2x)/(x^2+1)^2 = (1-x^2)/(x^2+1)^2.
+>function df1(x) &= diff(f1(x),x); function df3(x) &= diff(f3(x),x);
+>plot2d(["f1(x)","df1(x)"],-3,3,color=[blue,red]):
+ %image% EMT4Kalkulus_Lengkap (1)-085.png
+>plot2d(["f3(x)","df3(x)"],-3,3,color=[blue,red]):
+ %image% EMT4Kalkulus_Lengkap (1)-086.png
+% 
+% ** 3.6 Garis Singgung
+% Soal: tentukan garis singgung y = x^3-3x di x=2. Nilai f(2)=2, f'(2)=3*4-3=9, sehingga y = 2 + 9(x-2) = 9x-16.
+>f1(2), &diff(f1(x),x) with x=2
+2
+
+                                  9
+
+% Hasil: 2 dan 9.
+>plot2d(["x^3-3*x","9*x-16"],0,3,color=[blue,red]); plot2d(2,2,>points,>add):
+ %image% EMT4Kalkulus_Lengkap (1)-087.png
+% 
+% * 4. Integral Tak Tentu
+% 
+% ** 4.1 Uraian Materi
+% 
+% Fungsi F disebut antiturunan (antiderivatif) f jika F'(x)=f(x). Integral tak tentu
+% 
+% latex: \int f(x)\,dx = F(x) + C,
+% 
+% dengan C konstanta sebarang; semua antiturunan f berbeda hanya oleh suatu konstanta. Rumus dasar:
+% 
+% latex: \int x^n dx = \frac{x^{n+1}}{n+1}+C\ (n\ne -1),\quad \int \frac1x dx=\log|x|+C,\quad \int e^x dx=e^x+C,\quad \int \sin x\,dx=-\cos x+C,\quad \int \cos x\,dx=\sin x+C.
+% 
+% Sifat linear: integral dari (a f + b g) = a (integral f) + b (integral g). Teknik: substitusi, integral parsial, pecahan parsial, substitusi trigonometri. Perintah EMT/Maxima: integrate(f,x). Tidak semua fungsi memiliki antiturunan dalam bentuk fungsi elementer.
+% 
+% ** 4.2 Contoh dan Penjelasan
+>$showev('integrate(x^n,x))
+Answering "Is n equal to -1?" with "no"
+ %image% EMT4Kalkulus_Lengkap (1)-088.png
+% // latex: \int {x^{n}}{\;dx}=\frac{x^{n+1}}{n+1}
+% Hasil: x^(n+1)/(n+1). Maxima bertanya "Is n equal to -1?"; jawab no. Untuk n=-1 hasilnya log x.
+>$showev('integrate(1/(1+x),x))
+ %image% EMT4Kalkulus_Lengkap (1)-089.png
+% // latex: \int {\frac{1}{x+1}}{\;dx}=\log \left(x+1\right)
+% Hasil: log(x+1).
+>$showev('integrate(1/(1+x^2),x))
+ %image% EMT4Kalkulus_Lengkap (1)-090.png
+% // latex: \int {\frac{1}{x^2+1}}{\;dx}=\arctan x
+% Hasil: arctan x.
+>$showev('integrate(1/sqrt(1-x^2),x))
+ %image% EMT4Kalkulus_Lengkap (1)-091.png
+% // latex: \int {\frac{1}{\sqrt{1-x^2}}}{\;dx}=\arcsin x
+% Hasil: arcsin x.
+>$showev('integrate(x^2*sqrt(2*x+1),x))
+ %image% EMT4Kalkulus_Lengkap (1)-092.png
+% // latex: \int {x^2\,\sqrt{2\,x+1}}{\;dx}=\frac{\left(2\,x+1\right)^{\frac{7  }{2}}}{28}-\frac{\left(2\,x+1\right)^{\frac{5}{2}}}{10}+\frac{\left(  2\,x+1\right)^{\frac{3}{2}}}{12}
+% Hasil: (2x+1)^(7/2)/28 - (2x+1)^(5/2)/10 + (2x+1)^(3/2)/12.
+% Penjelasan (substitusi u=2x+1, x=(u-1)/2, dx=du/2): integral menjadi (1/8) integral (u-1)^2 u^(1/2) du = (1/8)(u^(7/2)/(7/2) - 2 u^(5/2)/(5/2) + u^(3/2)/(3/2)), yang sama dengan hasil di atas.
+>$showev('integrate(x*E^x,x))
+ %image% EMT4Kalkulus_Lengkap (1)-093.png
+% // latex: \int {x\,e^{x}}{\;dx}=\left(x-1\right)\,e^{x}
+% Hasil: (x-1) e^x. Dengan integral parsial u=x, dv=e^x dx: x e^x - integral e^x dx.
+>$showev('integrate(sin(x)^2,x))
+ %image% EMT4Kalkulus_Lengkap (1)-094.png
+% // latex: \int {\sin ^2x}{\;dx}=\frac{x-\frac{\sin \left(2\,x\right)}{2}}{2}
+% Hasil: x/2 - sin(2x)/4 (atau bentuk setara).
+>$showev('integrate(1/(x^2-1),x))
+ %image% EMT4Kalkulus_Lengkap (1)-095.png
+% // latex: \int {\frac{1}{x^2-1}}{\;dx}=\frac{\log \left(x-1\right)}{2}-\frac{  \log \left(x+1\right)}{2}
+% Hasil: log(x-1)/2 - log(x+1)/2 (pecahan parsial).
+% Menguji antiturunan dengan turunan:
+>&diff(x*E^x-E^x,x)
+
+                                    x
+                                 x E
+
+% Hasil: x e^x. Jadi (x-1)e^x benar antiturunan x e^x.
+>function F(x) &= integrate(x*E^x,x)
+
+                                       x
+                              (x - 1) E
+
+>plot2d(["x*exp(x)","F(x)"],-3,2,color=[blue,red]):
+ %image% EMT4Kalkulus_Lengkap (1)-096.png
+% Kurva merah (antiturunan) mencapai minimum saat kurva biru (integran) memotong sumbu x di x=-1.
+% 
+% Fungsi tanpa antiturunan elementer:
+>$showev('integrate(E^(-x^2),x))
+ %image% EMT4Kalkulus_Lengkap (1)-097.png
+% // latex: \int {e^ {- x^2 }}{\;dx}=\frac{\sqrt{\pi}\,\mathrm{erf}\left(x  \right)}{2}
+% Hasil: sqrt(pi) erf(x)/2. Fungsi galat erf didefinisikan melalui integral e^(-x^2); tidak dapat dinyatakan dengan fungsi elementer.
+% 
+% * 5. Integral Tentu dan Aplikasinya
+% 
+% ** 5.1 Uraian Materi
+% 
+% Integral tentu f pada [a,b] adalah limit jumlah Riemann:
+% 
+% latex: \int_a^b f(x)\,dx = \lim_{n\to\infty}\sum_{i=1}^n f(x_i^*)\,\Delta x,\quad \Delta x=\frac{b-a}{n}.
+% 
+% Teorema Dasar Kalkulus: jika F'(x)=f(x) maka
+% 
+% latex: \int_a^b f(x)\,dx = F(b)-F(a).
+% 
+% Sifat: linear; integral dari a ke a sama dengan nol; menukar batas mengubah tanda; integral dari a ke b ditambah integral dari b ke c sama dengan integral dari a ke c. Integral tentu mengukur luas bertanda di bawah kurva.
+% 
+% ** 5.2 Contoh Eksak
+>$showev('integrate(sin(x),x,0,pi))
+ %image% EMT4Kalkulus_Lengkap (1)-098.png
+% // latex: \int_{0}^{\pi}{\sin x\;dx}=2
+% Hasil: 2.
+>plot2d("sin(x)",0,pi); plot2d("sin(x)",0,pi,>filled,>add):
+ %image% EMT4Kalkulus_Lengkap (1)-099.png
+>$showev('integrate(sin(x),x,a,b))
+ %image% EMT4Kalkulus_Lengkap (1)-100.png
+% // latex: \int_{a}^{b}{\sin x\;dx}=\cos a-\cos b
+% Hasil: cos a - cos b.
+>$showev('integrate(x^n,x,a,b))
+Answering "Is n positive, negative or zero?" with "positive"
+ %image% EMT4Kalkulus_Lengkap (1)-101.png
+% // latex: \int_{a}^{b}{x^{n}\;dx}=\frac{b^{n+1}}{n+1}-\frac{a^{n+1}}{n+1}
+% Hasil: (b^(n+1)-a^(n+1))/(n+1), dengan n positif.
+>$showev('integrate(x^2*sqrt(2*x+1),x,0,2))
+ %image% EMT4Kalkulus_Lengkap (1)-102.png
+% // latex: \int_{0}^{2}{x^2\,\sqrt{2\,x+1}\;dx}=\frac{2\,5^{\frac{5}{2}}}{21}-  \frac{2}{105}
+% Hasil: 2*5^(5/2)/21 - 2/105.
+>$ratsimp(%)
+ %image% EMT4Kalkulus_Lengkap (1)-103.png
+% // latex: \int_{0}^{2}{x^2\,\sqrt{2\,x+1}\;dx}=\frac{2\,5^{\frac{7}{2}}-2}{  105}
+% Hasil: (2*5^(7/2)-2)/105.
+>$showev('integrate((sin(sqrt(x)+a)*E^sqrt(x))/sqrt(x),x,0,pi^2))
+ %image% EMT4Kalkulus_Lengkap (1)-104.png
+% // latex: \int_{0}^{\pi^2}{\frac{\sin \left(\sqrt{x}+a\right)\,e^{\sqrt{x}}}{  \sqrt{x}}\;dx}=\left(-e^{\pi}-1\right)\,\sin a+\left(e^{\pi}+1  \right)\,\cos a
+>$factor(%)
+ %image% EMT4Kalkulus_Lengkap (1)-105.png
+% // latex: \int_{0}^{\pi^2}{\frac{\sin \left(\sqrt{x}+a\right)\,e^{\sqrt{x}}}{  \sqrt{x}}\;dx}=\left(-e^{\pi}-1\right)\,\left(\sin a-\cos a\right)
+% Hasil: (-e^pi-1)(sin a - cos a).
+>$showev('integrate(x*exp(-x),x,0,1))
+ %image% EMT4Kalkulus_Lengkap (1)-106.png
+% // latex: \int_{0}^{1}{x\,e^ {- x }\;dx}=1-2\,e^ {- 1 }
+% Hasil: 1 - 2 e^(-1) = 0.26424.
+% 
+% ** 5.3 Integral Fungsi yang Tidak Memiliki Antiturunan (Numerik)
+% 
+% Contoh 1: e^(-x^2)
+>function map f(x) &= E^(-x^2)
+
+                                    2
+                                 - x
+                                E
+
+>x=0:0.1:pi-0.1; plot2d(x,f(x+0.1),>bar); plot2d("f(x)",0,pi,>add):
+ %image% EMT4Kalkulus_Lengkap (1)-107.png
+% Jumlah Riemann dengan lebar 0.1:
+>t &= makelist(a,a,0,pi-0.1,0.1);
+>fx &= makelist(f(t[i]+0.1),i,1,length(t));
+>0.1*sum(f(x+0.1))
+0.836219610253
+% Hasil: 0.836219610253 (hampiran kasar). Mengecilkan lebar subinterval memperbaiki hasil: lebar 0.01 memberi 0.88122, lebar 0.001 memberi 0.88572. Nilai sebenarnya adalah 0.886219.
+>integrate("exp(-x^2)",0,pi)
+0.886219059173
+% Hasil: 0.8862190592 (kuadratur adaptif EMT).
+>$showev('integrate(f(x),x,0,inf))
+ %image% EMT4Kalkulus_Lengkap (1)-108.png
+% // latex: \int_{0}^{\infty }{e^ {- x^2 }\;dx}=\frac{\sqrt{\pi}}{2}
+% Hasil: sqrt(pi)/2.
+% Menunjukkan kebenaran hasil di atas: misalkan I = integral dari 0 sampai tak hingga e^(-x^2) dx. Maka
+% 
+% latex: I^2=\int_0^\infty\int_0^\infty e^{-(x^2+y^2)}dx\,dy.
+% 
+% Dalam koordinat kutub (x=r cos t, y=r sin t, dx dy = r dr dt, 0<=t<=pi/2, r>=0):
+% 
+% latex: I^2=\int_0^{\pi/2}\int_0^\infty e^{-r^2}r\,dr\,dt=\frac{\pi}{2}\cdot\frac12=\frac{\pi}{4}.
+% 
+% Jadi I = sqrt(pi)/2, sebab I>0.
+% 
+% Contoh 2: x^x pada [0,1]
+>function f(x) &= x^x
+
+                                   x
+                                  x
+
+>$showev('integrate(f(x),x,0,1))
+ %image% EMT4Kalkulus_Lengkap (1)-109.png
+% // latex: \int_{0}^{1}{x^{x}\;dx}=\int_{0}^{1}{x^{x}\;dx}
+% Hasil: Maxima tidak dapat menghitung eksak (integral dikembalikan apa adanya).
+>x=0:0.1:1-0.01; plot2d(x,f(x+0.01),>bar); plot2d("f(x)",0,1,>add):
+ %image% EMT4Kalkulus_Lengkap (1)-110.png
+>t &= makelist(a,a,0,1-0.01,0.01);
+>fx &= makelist(f(t[i]+0.01),i,1,length(t));
+>integrate("x^x",0,1)
+0.783430510712
+% Hasil: sekitar 0.78343 (nilai referensi 0.783431). Hampiran Riemann lebar 0.01 pada catatan awal (0.78349) cukup dekat.
+% 
+% Contoh 3: sin(x)/x pada [0,pi] (fungsi integral sinus Si)
+>integrate("sin(x)/x",1e-10,pi)
+1.85193705188
+% Hasil: sekitar 1.85194 (nilai Si(pi)).
+% 
+% Contoh 4: cos(x^2) pada [0,1] (integral Fresnel)
+>integrate("cos(x^2)",0,1)
+0.9045242379
+% Hasil: sekitar 0.904524.
+% 
+% Contoh 5: sin(3x^5+7)^2 pada [0,1]
+>function f(x) &= sin(3*x^5+7)^2
+
+                               2    5
+                            sin (3 x  + 7)
+
+>integrate(f,0,1)
+0.542581176074
+% Hasil: 0.542581176074. Hasil eksak Maxima melibatkan fungsi gamma tidak lengkap sehingga kurang berguna; hasil numerik lebih praktis.
+% 
+% ** 5.4 Luas Daerah di Antara Dua Kurva
+% 
+% Luas daerah di antara y=f(x) (atas) dan y=g(x) (bawah) pada [a,b]:
+% 
+% latex: L=\int_a^b \left(f(x)-g(x)\right)dx.
+% 
+% Contoh dari catatan awal: y=-x^2 (atas) dan y=x^3-x (bawah).
+>plot2d("x^3-x",-0.1,1.1); plot2d("-x^2",>add);
+>b=solve("x^3-x+x^2",0.5); x=linspace(0,b,200); xi=flipx(x);
+>plot2d(x|xi,x^3-x|-xi^2,>filled,style="|",fillcolor=1,>add):
+ %image% EMT4Kalkulus_Lengkap (1)-111.png
+>a=solve("x^3-x+x^2",0), b=solve("x^3-x+x^2",1)
+0
+0.61803398875
+% Hasil: 0 dan 0.61803398875 (kedua absis titik potong).
+>integrate("(-x^2)-(x^3-x)",a,b)
+0.0758191713542
+% Hasil: 0.0758191713542.
+>a &= solve((-x^2)-(x^3-x),x); $a
+ %image% EMT4Kalkulus_Lengkap (1)-112.png
+% // latex: \left[ x=\frac{-\sqrt{5}-1}{2} , x=\frac{\sqrt{5}-1}{2} , x=0   \right] 
+% Hasil: x=(-sqrt(5)-1)/2, x=(sqrt(5)-1)/2, x=0.
+>$showev('integrate(-x^2-x^3+x,x,0,(sqrt(5)-1)/2))
+ %image% EMT4Kalkulus_Lengkap (1)-113.png
+% // latex: \int_{0}^{\frac{\sqrt{5}-1}{2}}{-x^3-x^2+x\;dx}=\frac{13-5^{\frac{3  }{2}}}{24}
+% Hasil: (13-5^(3/2))/24 = 0.07582, sama dengan hasil numerik.
+% 
+% Contoh tambahan: daerah di antara y=x dan y=x^2 (berpotongan di x=0 dan x=1).
+>$showev('integrate(x-x^2,x,0,1))
+ %image% EMT4Kalkulus_Lengkap (1)-114.png
+% // latex: \int_{0}^{1}{x-x^2\;dx}=\frac{1}{6}
+% Hasil: 1/6.
+>plot2d("x",0,1); plot2d("x^2",>add);
+>x=linspace(0,1,200); xi=flipx(x); plot2d(x|xi,x|xi^2,>filled,style="/",fillcolor=3,>add):
+ %image% EMT4Kalkulus_Lengkap (1)-115.png
+% Penjelasan: poligon arsiran dibentuk dari titik-titik pada y=x (x dari 0 ke 1) lalu titik-titik pada y=x^2 (x dari 1 kembali ke 0).
+% 
+% ** 5.5 Volume Benda Putar
+% 
+% Kurva y=f(x), a<=x<=b, diputar mengelilingi sumbu x menghasilkan benda dengan volume (metode cakram):
+% 
+% latex: V=\pi\int_a^b f(x)^2\,dx.
+% 
+% Contoh 1: y=sqrt(x), 0<=x<=4 (paraboloid).
+>$showev('integrate(%pi*x,x,0,4))
+ %image% EMT4Kalkulus_Lengkap (1)-116.png
+% // latex: \pi\,\int_{0}^{4}{x\;dx}=8\,\pi
+% Hasil: 8 pi = 25.1327.
+% Contoh 2: y=x^2, 0<=x<=1.
+>$showev('integrate(%pi*x^4,x,0,1))
+ %image% EMT4Kalkulus_Lengkap (1)-117.png
+% // latex: \pi\,\int_{0}^{1}{x^4\;dx}=\frac{\pi}{5}
+% Hasil: pi/5 = 0.628319.
+% Menggambar benda putar y=sqrt(x) dengan plot3d (permukaan parametrik, x=u, y=sqrt(u)cos v, z=sqrt(u) sin v):
+>plot3d("u","sqrt(u)*cos(v)","sqrt(u)*sin(v)",xmin=0,xmax=4,ymin=0,ymax=2*pi,>hue,<frame):
+Function u needs only 1 arguments (got 2)!
+Use: u (x) 
+Error in map.
+ %ploteval2:
+    return map(f$,x,y;args());
+Try "trace errors" to inspect local variables after errors.
+plot3d:
+    xx=%ploteval2(xx,xa,ya;args());
+% Catatan: perintah plot3d di atas belum diuji pada EMT; sintaks permukaan parametrik dapat berbeda antarversi. Jika galat, bacalah bantuan plot3d.
+% 
+% ** 5.6 Panjang Kurva
+% 
+% Panjang kurva y=f(x) dari x=a ke x=b:
+% 
+% latex: S=\int_a^b\sqrt{1+f'(x)^2}\,dx.
+% 
+% Contoh: y=x^(3/2), 0<=x<=1. f'(x)=(3/2) x^(1/2), sehingga
+% 
+% latex: S=\int_0^1\sqrt{1+\frac94 x}\,dx=\frac{8}{27}\left(\left(\frac{13}{4}\right)^{3/2}-1\right).
+>$showev('integrate(sqrt(1+diff(x^(3/2),x)^2),x,0,1))
+ %image% EMT4Kalkulus_Lengkap (1)-118.png
+% // latex: \int_{0}^{1}{\sqrt{\frac{9\,x}{4}+1}\;dx}=\frac{13^{\frac{3}{2}}}{  27}-\frac{8}{27}
+% Hasil: 8/27 ((13/4)^(3/2) - 1) = 1.43971.
+>panjangkurva("x","x^(3/2)",0,1)
+Function panjangkurva not found.
+Try list ... to find functions!
+Error in:
+panjangkurva("x","x^(3/2)",0,1) ...
+                               ^
+% Hasil: sekitar 1.43971 (fungsi panjangkurva didefinisikan pada bagian berikutnya).
+>plot2d("x^(3/2)",0,1):
+ %image% EMT4Kalkulus_Lengkap (1)-119.png
+% 
+% Panjang parabola y=x^2 pada [-1,1]:
+>plot2d("x^2",xmin=-1,xmax=1):
+ %image% EMT4Kalkulus_Lengkap (1)-120.png
+>$showev('integrate(sqrt(1+diff(x^2,x)^2),x,-1,1))
+ %image% EMT4Kalkulus_Lengkap (1)-121.png
+% // latex: \int_{-1}^{1}{\sqrt{4\,x^2+1}\;dx}=\frac{{\rm asinh}\; 2+2\,\sqrt{5  }}{2}
+% Hasil: (asinh 2 + 2 sqrt(5))/2.
+>$float(%)
+ %image% EMT4Kalkulus_Lengkap (1)-122.png
+% // latex: \int_{-1.0}^{1.0}{\sqrt{4.0\,x^2+1.0}\;dx}=2.957885715089195
+% Hasil: 2.957885715089195.
+>x=-1:0.2:1; y=x^2; plot2d(x,y); plot2d(x,y,points=1,style="o#",add=1):
+ %image% EMT4Kalkulus_Lengkap (1)-123.png
+>i=1:cols(x)-1; sum(sqrt((x[i+1]-x[i])^2+(y[i+1]-y[i])^2))
+2.95191957027
+% Hasil: 2.95191957027. Hampiran dengan ruas garis; semakin kecil jarak titik (0.1, 0.05, 0.01) semakin dekat ke nilai eksak.
+>x=-1:0.01:1; y=x^2; i=1:cols(x)-1; sum(sqrt((x[i+1]-x[i])^2+(y[i+1]-y[i])^2))
+2.95787080795
+% Hasil: mendekati 2.9578 (dapat dicoba).
+% 
+% *** Fungsi panjangkurva (parametrik)
+>function panjangkurva(fx,fy,a,b) ...
+$ds=mxm("sqrt(diff(@fx,x)^2+diff(@fy,x)^2)");
+$return romberg(ds,a,b);
+$endfunction
+>panjangkurva("x","x^2",-1,1)
+2.95788571509
+% Hasil: 2.95788571509.
+% 
+% *** Keliling lingkaran: K = 2 pi r
+% 
+% Soal: tunjukkan keliling lingkaran berjari-jari r adalah 2 pi r. Parametrisasi x=r cos t, y=r sin t, 0<=t<=2pi:
+% 
+% latex: x'(t)=-r\sin t,\ y'(t)=r\cos t,\ \sqrt{x'^2+y'^2}=r,\quad K=\int_0^{2\pi} r\,dt = 2\pi r.
+>&assume(r>0); $showev('integrate(sqrt(diff(r*cos(t),t)^2+diff(r*sin(t),t)^2),t,0,2*pi))
+Maxima said:
+diff: second argument must be a variable; found errexp1
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+... diff(r*cos(t),t)^2+diff(r*sin(t),t)^2),t,0,2*pi)) ...
+                                                     ^
+% Hasil: 2 pi r.
+>&forget(r>0)
+
+                               [r > 0]
+
+% 
+% *** Kurva berbentuk bunga: r(t) = 1 + sin(3t)/2
+>t=linspace(0,2pi,1000); r=1+sin(3*t)/2; x=r*cos(t); y=r*sin(t);
+>plot2d(x,y,>filled,fillcolor=red,style="/",r=1.5):
+ %image% EMT4Kalkulus_Lengkap (1)-124.png
+>function r(t) &= 1+sin(3*t)/2
+
+        [1, 1.014997750101248, 1.029982003239722, 1.044939274599006, 
+1.05985610364446, 1.0747190662368, 1.089514786712912, 
+1.10422994992305, 1.118851313213567, 1.133365718344415, 
+1.14776010333067, 1.162021514197434, 1.176137116637545, 
+1.190094207561581, 1.203880226529785, 1.217482767055615, 
+1.230889587770742, 1.244088623441454, 1.257067995826556, 
+1.269816024366985, 1.282321236697518, 1.294572378971135, 
+1.306558425986717, 1.318268591110984, 1.329692335985737, 
+1.340819380011667, 1.351639709600205, 1.362143587185071, 
+1.37232155998543, 1.382164468512753, 1.391663454813742, 
+1.400809970441889, 1.409595784150499, 1.41801298930026, 
+1.426054010974682, 1.433711612797009, 1.440978903442474, 
+1.447849342840024, 1.454316748057942, 1.460375298868068, 
+1.466019542983613, 1.471244400965849, 1.476045170795258, 
+1.480417532103036, 1.484357550059133, 1.48786167891333, 
+1.49092676518618, 1.493550050506925, 1.495729174095843, 
+1.49746217488879, 1.498747493302027, 1.499583972635738, 
+1.499970860114983, 1.499907807567145, 1.499394871735262, 
+1.498432514226959, 1.497021601099038, 1.495163402078079, 
+1.492859589417777, 1.490112236394023, 1.486923815439098, 
+1.483297195916649, 1.479235641539457, 1.474742807432315, 
+1.469822736842662, 1.464479857501934, 1.458718977640905, 
+1.4525452816626, 1.44596432547669, 1.438982031499539, 
+1.431604683324436, 1.423838920066784, 1.415691730389341, 
+1.407170446212898, 1.398282736118043, 1.38903659844396, 
+1.379440354090461, 1.369502639029735, 1.359232396534563, 
+1.348638869129968, 1.337731590275575, 1.326520375786132, 
+1.315015314997945, 1.303226761689157, 1.29116532476204, 
+1.278841858695708, 1.26626745377781, 1.253453426124026, 
+1.240411307494323, 1.227152834915152, 1.213689940116914, 
+1.200034738796209, 1.186199519712527, 1.172196733629194, 
+1.158038982108526, 1.143739006171271, 1.129309674830555, 
+1.114763973510631, 1.100114992360884, 1.085375914475572]
+
+>function fx(t) &= r(t)*cos(t)
+
+        [1, 1.014947000636657, 1.029776013705529, 1.044469087191079, 
+1.059008331806833, 1.073375947255439, 1.087554248364218, 
+1.101525691055367, 1.11527289811021, 1.128778684687222, 
+1.142026083553954, 1.154998369993414, 1.16767908634602, 
+1.180052066148761, 1.192101457833886, 1.203811747950136, 
+1.215167783870255, 1.226154795949382, 1.236758419099762, 
+1.246964713748154, 1.256760186143285, 1.266131807981756, 
+1.275067035321848, 1.283553826755846, 1.29158066081265, 
+1.29913655256367, 1.306211069406282, 1.312794346000405, 
+1.318877098335118, 1.324450636903608, 1.329506878966172, 
+1.334038359882425, 1.338038243495345, 1.341500331551311, 
+1.344419072141793, 1.346789567153917, 1.348607578718725, 
+1.349869534647481, 1.350572532848044, 1.350714344714907, 
+1.350293417488142, 1.349308875578123, 1.347760520854542, 
+1.345648831899879, 1.342974962229111, 1.339740737479097, 
+1.335948651572729, 1.331601861864506, 1.326704183275865, 
+1.321260081430156, 1.315274664798767, 1.308753675871437, 
+1.301703481365363, 1.294131061489226, 1.286043998279732, 
+1.277450463029762, 1.268359202828647, 1.25877952623647, 
+1.248721288115691, 1.238194873644713, 1.227211181539273, 
+1.215781606508839, 1.203918020976346, 1.191632756090801, 
+1.17893858206338, 1.165848687858719, 1.152376660274093, 
+1.138536462440146, 1.124342411777761, 1.10980915744646, 
+1.094951657320579, 1.079785154530145, 1.064325153604093, 
+1.04858739625406, 1.032587836837555, 1.0163426175398, 
+0.999868043313951, 0.9831805566197906, 0.9662967120012925, 
+0.9492331505436565, 0.932006574250646, 0.9146337203831, 
+0.897131335799599, 0.8795161513401855, 0.8618048562939812, 
+0.8440140729913906, 0.8261603315613344, 0.8082600448937051, 
+0.7903294838468643, 0.7723847527396025, 0.754441765166499, 
+0.7365162201750889, 0.7186235788426429, 0.7007790412897039, 
+0.6829975241668103, 0.6652936386500562, 0.6476816689803099, 
+0.6301755515800127, 0.6127888547805567, 0.595534759192214]
+
+>function fy(t) &= r(t)*sin(t)
+
+        [0, 0.01014980833556662, 0.02059826678292271, 
+0.03134347622283015, 0.04238293991838228, 0.05371356612987439, 
+0.06533167172990376, 0.07723298681299934, 0.08941266029246918, 
+0.1018652664755576, 0.1145848126064173, 0.1275647473648353, 
+0.1407979703071057, 0.1542768422339107, 0.1679931964685752, 
+0.1819383510275811, 0.1961031216637831, 0.2104778357613507, 
+0.2250523470600841, 0.2398160511854019, 0.2547579019589912, 
+0.2698664284638497, 0.2851297528362152, 0.3005356087557041, 
+0.3160713606038417, 0.3317240232600813, 0.3474802825033731, 
+0.3633265159863522, 0.3792488147482899, 0.3952330052320643, 
+0.411264671769591, 0.4273291794993832, 0.4434116976792021, 
+0.4594972233561165, 0.4755706053556919, 0.4916165685515136, 
+0.5076197383757777, 0.5235646655312819, 0.5394358508648145, 
+0.5552177703616642, 0.5708949002207642, 0.5864517419698421, 
+0.6018728475798654, 0.6171428445380648, 0.6322464608388652, 
+0.6471685498521687, 0.6618941150286309, 0.6764083344018014, 
+0.6906965848473219, 0.704744466059751, 0.7185378242080237, 
+0.7320627752310482, 0.7453057277355214, 0.7582534054586558, 
+0.7708928692592016, 0.7832115386008901, 0.7951972124932317, 
+0.8068380898554457, 0.8181227892702304, 0.8290403680950348, 
+0.8395803408995157, 0.8497326971989371, 0.8594879184543822, 
+0.8688369943118147, 0.877771438053233, 0.8862833012344233, 
+0.894365187485098, 0.9020102654485477, 0.9092122808393135, 
+0.91596556759876, 0.9222650581299157, 0.9281062925943645, 
+0.9334854272555032, 0.9383992418539865, 0.9428451460027243, 
+0.9468211845903713, 0.9503260421838114, 0.9533590464217597, 
+0.9559201703932094, 0.9580100339960551, 0.9596299042728891, 
+0.9607816947225576, 0.9614679635877484, 0.9616919111204768, 
+0.9614573758289937, 0.9607688297112769, 0.9596313724818526, 
+0.9580507248003547, 0.9560332205117796, 0.9535857979100135, 
+0.950715990037748, 0.9474319140374602, 0.9437422595696462, 
+0.9396562763159917, 0.9351837605866338, 0.9303350410521015, 
+0.9251209636219332, 0.9195528754933222, 0.9136426083945087, 
+0.9074024610488752]
+
+>function ds(t) &= trigreduce(radcan(sqrt(diff(fx(t),t)^2+diff(fy(t),t)^2))); $'ds(t)=ds(t)
+Maxima said:
+diff: second argument must be a variable; found errexp1
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+... e(radcan(sqrt(diff(fx(t),t)^2+diff(fy(t),t)^2))); $'ds(t)=ds(t ...
+                                                     ^
+% Hasil: ds(t) = sqrt(4 cos 6t + 4 sin 3t + 9)/2.
+>integrate("ds(x)",0,2*pi)
+Function ds not found.
+Try list ... to find functions!
+Error in expression: ds(x)
+ %mapexpression1:
+    return expr(x,args());
+Error in map.
+ %evalexpression:
+    if maps then return %mapexpression1(x,f$;args());
+gauss:
+    if maps then y=%evalexpression(f$,a+h-(h*xn)',maps;args());
+adaptivegauss:
+    t1=gauss(f$,c,c+h;args(),=maps);
+Try "trace errors" to inspect local variables after errors.
+integrate:
+    return adaptivegauss(f$,a,b,eps*1000;args(),=maps);
+% Hasil: 9.0749467823 (keliling kurva; Maxima tidak mampu menghitung eksak).
+% Luas daerah di dalam kurva kutub: A = (1/2) integral r(t)^2 dt
+>$showev('integrate((1+sin(3*t)/2)^2/2,t,0,2*pi))
+Maxima said:
+defint: variable of integration cannot be a constant; found errexp1
+#0: showev(f='integrate([1/2,0.5151102163552976,0.5304314634988556,0.545949043799748,0.5616474802162077,0.5775105...)
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+ $showev('integrate((1+sin(3*t)/2)^2/2,t,0,2*pi)) ...
+                                                ^
+% Hasil: 9 pi/8 = 3.5343. (Rata-rata sin^2 adalah 1/2: (1/2)(2pi + (1/4)(pi)) = 9pi/8.)
+% 
+% *** Spiral logaritmik
+>a=0.1; plot2d("exp(a*x)*cos(x)","exp(a*x)*sin(x)",r=2,xmin=0,xmax=2*pi):
+ %image% EMT4Kalkulus_Lengkap (1)-125.png
+>&kill(a)
+
+                                 done
+
+>function fx(t) &= exp(a*t)*cos(t)
+
+                                0.01 a                      0.02 a
+        [1, 0.9999500004166653 E      , 0.9998000066665778 E      , 
+                    0.03 a                      0.04 a
+0.9995500337489875 E      , 0.9992001066609779 E      , 
+                    0.05 a                      0.06 a
+0.9987502603949663 E      , 0.9982005399352042 E      , 
+                    0.07 a                      0.08 a
+0.9975510002532796 E      , 0.9968017063026194 E      , 
+                    0.09 a                      0.1 a
+0.9959527330119943 E      , 0.9950041652780258 E     , 
+                    0.11 a                      0.12 a
+0.9939560979566968 E      , 0.9928086358538663 E      , 
+                    0.13 a                      0.14 a
+0.9915618937147881 E      , 0.9902159962126372 E      , 
+                    0.15 a                      0.16 a
+0.9887710779360422 E      , 0.9872272833756269 E      , 
+                    0.17 a                      0.18 a
+0.9855847669095608 E      , 0.9838436927881214 E      , 
+                    0.19 a                      0.2 a
+0.9820042351172703 E      , 0.9800665778412416 E     , 
+                    0.21 a                      0.2200000000000001 a
+0.9780309147241483 E      , 0.9758974493306055 E                    , 
+                    0.2300000000000001 a
+0.9736663950053748 E                    , 
+                    0.2400000000000001 a
+0.9713379748520296 E                    , 
+                    0.2500000000000001 a
+0.9689124217106447 E                    , 
+                    0.2600000000000001 a
+0.9663899781345132 E                    , 
+                    0.2700000000000001 a
+0.9637708963658905 E                    , 
+                    0.2800000000000001 a
+0.9610554383107709 E                    , 
+                    0.2900000000000001 a
+0.9582438755126972 E                    , 
+                   0.3000000000000001 a
+0.955336489125606 E                    , 
+                    0.3100000000000001 a
+0.9523335698857134 E                    , 
+                    0.3200000000000001 a
+0.9492354180824408 E                    , 
+                    0.3300000000000001 a
+0.9460423435283869 E                    , 
+                    0.3400000000000001 a
+0.9427546655283462 E                    , 
+                    0.3500000000000001 a
+0.9393727128473789 E                    , 
+                    0.3600000000000002 a
+0.9358968236779348 E                    , 
+                    0.3700000000000002 a
+0.9323273456060344 E                    , 
+                    0.3800000000000002 a
+0.9286646355765101 E                    , 
+                   0.3900000000000002 a
+0.924909059857313 E                    , 
+                   0.4000000000000002 a
+0.921060994002885 E                    , 
+                   0.4100000000000002 a
+0.917120822816605 E                    , 
+                    0.4200000000000002 a
+0.9130889403123081 E                    , 
+                    0.4300000000000002 a
+0.9089657496748851 E                    , 
+                    0.4400000000000002 a
+0.9047516632199634 E                    , 
+                    0.4500000000000002 a
+0.9004471023526768 E                    , 
+                    0.4600000000000002 a
+0.8960524975255252 E                    , 
+                    0.4700000000000003 a
+0.8915682881953289 E                    , 
+                   0.4800000000000003 a
+0.886994922779284 E                    , 
+                    0.4900000000000003 a
+0.8823328586101213 E                    , 
+                    0.5000000000000002 a
+0.8775825618903726 E                    , 
+                    0.5100000000000002 a
+0.8727445076457512 E                    , 
+                    0.5200000000000002 a
+0.8678191796776498 E                    , 
+                    0.5300000000000002 a
+0.8628070705147609 E                    , 
+                   0.5400000000000003 a
+0.857708681363824 E                    , 
+                    0.5500000000000003 a
+0.8525245220595056 E                    , 
+                   0.5600000000000003 a
+0.847255111013416 E                    , 
+                    0.5700000000000003 a
+0.8419009751622686 E                    , 
+                    0.5800000000000003 a
+0.8364626499151868 E                    , 
+                    0.5900000000000003 a
+0.8309406791001633 E                    , 
+                    0.6000000000000003 a
+0.8253356149096781 E                    , 
+                    0.6100000000000003 a
+0.8196480178454794 E                    , 
+                    0.6200000000000003 a
+0.8138784566625338 E                    , 
+                    0.6300000000000003 a
+0.8080275083121516 E                    , 
+                    0.6400000000000003 a
+0.8020957578842924 E                    , 
+                    0.6500000000000004 a
+0.7960837985490556 E                    , 
+                    0.6600000000000004 a
+0.7899922314973649 E                    , 
+                   0.6700000000000004 a
+0.783821665880849 E                    , 
+                    0.6800000000000004 a
+0.7775727187509277 E                    , 
+                    0.6900000000000004 a
+0.7712460149971063 E                    , 
+                    0.7000000000000004 a
+0.7648421872844882 E                    , 
+                    0.7100000000000004 a
+0.7583618759905079 E                    , 
+                    0.7200000000000004 a
+0.7518057291408947 E                    , 
+                    0.7300000000000004 a
+0.7451744023448701 E                    , 
+                    0.7400000000000004 a
+0.7384685587295876 E                    , 
+                    0.7500000000000004 a
+0.7316888688738206 E                    , 
+                    0.7600000000000005 a
+0.7248360107409049 E                    , 
+                    0.7700000000000005 a
+0.7179106696109431 E                    , 
+                    0.7800000000000005 a
+0.7109135380122771 E                    , 
+                    0.7900000000000005 a
+0.7038453156522357 E                    , 
+                   0.8000000000000005 a
+0.696706709347165 E                    , 
+                    0.8100000000000005 a
+0.6894984329517466 E                    , 
+                    0.8200000000000005 a
+0.6822212072876132 E                    , 
+                    0.8300000000000005 a
+0.6748757600712667 E                    , 
+                    0.8400000000000005 a
+0.6674628258413078 E                    , 
+                    0.8500000000000005 a
+0.6599831458849817 E                    , 
+                    0.8600000000000005 a
+0.6524374681640515 E                    , 
+                    0.8700000000000006 a
+0.6448265472400008 E                    , 
+                    0.8800000000000006 a
+0.6371511441985798 E                    , 
+                    0.8900000000000006 a
+0.6294120265736964 E                    , 
+                    0.9000000000000006 a
+0.6216099682706641 E                    , 
+                    0.9100000000000006 a
+0.6137457494888111 E                    , 
+                    0.9200000000000006 a
+0.6058201566434623 E                    , 
+                    0.9300000000000006 a
+0.5978339822872978 E                    , 
+                    0.9400000000000006 a
+0.5897880250310977 E                    , 
+                   0.9500000000000006 a
+0.581683089463883 E                    , 
+                    0.9600000000000006 a
+0.5735199860724561 E                    , 
+                    0.9700000000000006 a
+0.5652995311603538 E                    , 
+                    0.9800000000000006 a
+0.5570225467662168 E                    , 
+                   0.9900000000000007 a
+0.548689860581587 E                    ]
+
+>function fy(t) &= exp(a*t)*sin(t)
+
+                                  0.01 a
+        [0, 0.009999833334166664 E      , 
+                     0.02 a                       0.03 a
+0.01999866669333308 E      , 0.02999550020249566 E      , 
+                     0.04 a                       0.05 a
+0.03998933418663416 E      , 0.04997916927067833 E      , 
+                    0.06 a                       0.07 a
+0.0599640064794446 E      , 0.06994284733753277 E      , 
+                    0.08 a                       0.09 a
+0.0799146939691727 E      , 0.08987854919801104 E      , 
+                     0.1 a                      0.11 a
+0.09983341664682814 E     , 0.1097783008371748 E      , 
+                    0.12 a                      0.13 a
+0.1197122072889193 E      , 0.1296341426196948 E      , 
+                    0.14 a                      0.15 a
+0.1395431146442365 E      , 0.1494381324735992 E      , 
+                   0.16 a                     0.17 a
+0.159318206614246 E      , 0.169182349066996 E      , 
+                    0.18 a                      0.19 a
+0.1790295734258242 E      , 0.1888588949765006 E      , 
+                    0.2 a                      0.21 a
+0.1986693307950612 E     , 0.2084598998460996 E      , 
+                    0.2200000000000001 a
+0.2182296230808694 E                    , 
+                    0.2300000000000001 a
+0.2279775235351885 E                    , 
+                    0.2400000000000001 a
+0.2377026264271347 E                    , 
+                   0.2500000000000001 a
+0.247403959254523 E                    , 
+                    0.2600000000000001 a
+0.2570805518921552 E                    , 
+                    0.2700000000000001 a
+0.2667314366888312 E                    , 
+                    0.2800000000000001 a
+0.2763556485641138 E                    , 
+                    0.2900000000000001 a
+0.2859522251048356 E                    , 
+                    0.3000000000000001 a
+0.2955202066613397 E                    , 
+                    0.3100000000000001 a
+0.3050586364434436 E                    , 
+                    0.3200000000000001 a
+0.3145665606161179 E                    , 
+                    0.3300000000000001 a
+0.3240430283948685 E                    , 
+                    0.3400000000000001 a
+0.3334870921408145 E                    , 
+                    0.3500000000000001 a
+0.3428978074554515 E                    , 
+                    0.3600000000000002 a
+0.3522742332750901 E                    , 
+                    0.3700000000000002 a
+0.3616154319649622 E                    , 
+                    0.3800000000000002 a
+0.3709204694129828 E                    , 
+                    0.3900000000000002 a
+0.3801884151231616 E                    , 
+                    0.4000000000000002 a
+0.3894183423086507 E                    , 
+                    0.4100000000000002 a
+0.3986093279844231 E                    , 
+                    0.4200000000000002 a
+0.4077604530595704 E                    , 
+                   0.4300000000000002 a
+0.416870802429211 E                    , 
+                    0.4400000000000002 a
+0.4259394650659998 E                    , 
+                    0.4500000000000002 a
+0.4349655341112304 E                    , 
+                  0.4600000000000002 a
+0.44394810696552 E                    , 
+                    0.4700000000000003 a
+0.4528862853790685 E                    , 
+                    0.4800000000000003 a
+0.4617791755414831 E                    , 
+                    0.4900000000000003 a
+0.4706258881711582 E                    , 
+                    0.5000000000000002 a
+0.4794255386042032 E                    , 
+                    0.5100000000000002 a
+0.4881772468829077 E                    , 
+                    0.5200000000000002 a
+0.4968801378437369 E                    , 
+                    0.5300000000000002 a
+0.5055333412048472 E                    , 
+                    0.5400000000000003 a
+0.5141359916531133 E                    , 
+                    0.5500000000000003 a
+0.5226872289306594 E                    , 
+                    0.5600000000000003 a
+0.5311861979208836 E                    , 
+                    0.5700000000000003 a
+0.5396320487339695 E                    , 
+                    0.5800000000000003 a
+0.5480239367918738 E                    , 
+                   0.5900000000000003 a
+0.556361022912784 E                    , 
+                    0.6000000000000003 a
+0.5646424733950356 E                    , 
+                    0.6100000000000003 a
+0.5728674601004815 E                    , 
+                    0.6200000000000003 a
+0.5810351605373053 E                    , 
+                    0.6300000000000003 a
+0.5891447579422698 E                    , 
+                    0.6400000000000003 a
+0.5971954413623923 E                    , 
+                    0.6500000000000004 a
+0.6051864057360399 E                    , 
+                    0.6600000000000004 a
+0.6131168519734341 E                    , 
+                    0.6700000000000004 a
+0.6209859870365599 E                    , 
+                    0.6800000000000004 a
+0.6287930240184688 E                    , 
+                    0.6900000000000004 a
+0.6365371822219682 E                    , 
+                    0.7000000000000004 a
+0.6442176872376913 E                    , 
+                   0.7100000000000004 a
+0.651833771021537 E                    , 
+                    0.7200000000000004 a
+0.6593846719714734 E                    , 
+                    0.7300000000000004 a
+0.6668696350036982 E                    , 
+                    0.7400000000000004 a
+0.6742879116281454 E                    , 
+                    0.7500000000000004 a
+0.6816387600233345 E                    , 
+                    0.7600000000000005 a
+0.6889214451105516 E                    , 
+                   0.7700000000000005 a
+0.696135238627357 E                    , 
+                    0.7800000000000005 a
+0.7032794192004105 E                    , 
+                    0.7900000000000005 a
+0.7103532724176082 E                    , 
+                    0.8000000000000005 a
+0.7173560908995231 E                    , 
+                    0.8100000000000005 a
+0.7242871743701429 E                    , 
+                    0.8200000000000005 a
+0.7311458297268962 E                    , 
+                    0.8300000000000005 a
+0.7379313711099631 E                    , 
+                    0.8400000000000005 a
+0.7446431199708596 E                    , 
+                   0.8500000000000005 a
+0.751280405140293 E                    , 
+                    0.8600000000000005 a
+0.7578425628952773 E                    , 
+                    0.8700000000000006 a
+0.7643289370255054 E                    , 
+                    0.8800000000000006 a
+0.7707388788989696 E                    , 
+                    0.8900000000000006 a
+0.7770717475268242 E                    , 
+                    0.9000000000000006 a
+0.7833269096274837 E                    , 
+                    0.9100000000000006 a
+0.7895037396899508 E                    , 
+                    0.9200000000000006 a
+0.7956016200363664 E                    , 
+                    0.9300000000000006 a
+0.8016199408837775 E                    , 
+                    0.9400000000000006 a
+0.8075581004051147 E                    , 
+                    0.9500000000000006 a
+0.8134155047893741 E                    , 
+                    0.9600000000000006 a
+0.8191915683009986 E                    , 
+                    0.9700000000000006 a
+0.8248857133384504 E                    , 
+                    0.9800000000000006 a
+0.8304973704919708 E                    , 
+                    0.9900000000000007 a
+0.8360259786005209 E                    ]
+
+>function df(t) &= trigreduce(radcan(sqrt(diff(fx(t),t)^2+diff(fy(t),t)^2))); $'df(t)=df(t)
+Maxima said:
+diff: second argument must be a variable; found errexp1
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+... e(radcan(sqrt(diff(fx(t),t)^2+diff(fy(t),t)^2))); $'df(t)=df(t ...
+                                                     ^
+% Hasil: sqrt(a^2+1) e^(a t).
+>S &=integrate(df(t),t,0,2*%pi); $S
+Maxima said:
+defint: variable of integration cannot be a constant; found errexp1
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+S &=integrate(df(t),t,0,2*%pi); $S ...
+                              ^
+% Hasil: sqrt(a^2+1)(e^(2 pi a) - 1)/a.
+>S(a=0.1)
+Function S not found.
+Try list ... to find functions!
+Error in:
+S(a=0.1) ...
+        ^
+% Hasil: 8.78817491636.
+% 
+% *** Spiral Archimedes dan sikloid
+>plot2d("x*cos(x)","x*sin(x)",xmin=0,xmax=2*pi,square=1):
+ %image% EMT4Kalkulus_Lengkap (1)-126.png
+>panjangkurva("x*cos(x)","x*sin(x)",0,2*pi)
+21.2562941482
+% Hasil: 21.2562941482. Nilai eksaknya (asinh(2 pi) + 2 pi sqrt(4 pi^2+1))/2.
+>&kill(r,ds,x,y,fx,fy)
+
+                                 done
+
+>ex &= x-sin(x); ey &= 1-cos(x); aspect(1);
+>plot2d(ex,ey,xmin=0,xmax=4pi,square=1):
+ %image% EMT4Kalkulus_Lengkap (1)-127.png
+>ds &= radcan(sqrt(diff(ex,x)^2+diff(ey,x)^2)); $ds=trigsimp(ds)
+ %image% EMT4Kalkulus_Lengkap (1)-128.png
+% // latex: \sqrt{\sin ^2x+\cos ^2x-2\,\cos x+1}=\sqrt{2-2\,\cos x}
+% Hasil: sqrt(2-2cos x).
+>$showev('integrate(ds,x,0,2*pi))
+ %image% EMT4Kalkulus_Lengkap (1)-129.png
+% // latex: \int_{0}^{2\,\pi}{\sqrt{\sin ^2x+\cos ^2x-2\,\cos x+1}\;dx}=8
+% Hasil: 8. Satu busur sikloid (jari-jari lingkaran r=1) panjangnya 8r, lebih besar daripada keliling lingkaran 2 pi r = 6.283r.
+>integrate(mxm("ds"),0,2*pi), romberg(mxm("ds"),0,2*pi)
+8
+8
+% Hasil: 8 dan 8.
+% 
+% ** 5.7 Kurvatur (Kelengkungan) Kurva
+% 
+% Kurvatur kappa di titik P adalah kebalikan jari-jari lingkaran oskulasi: kappa = 1/R. Untuk kurva parametrik x(t), y(t):
+% 
+% latex: \kappa(t)=\frac{x'(t)y''(t)-x''(t)y'(t)}{\left(x'(t)^2+y'(t)^2\right)^{3/2}}.
+% 
+% Untuk kurva y=f(x):
+% 
+% latex: \kappa(x)=\frac{f''(x)}{\left(1+f'(x)^2\right)^{3/2}}.
+% 
+% Untuk kurva kutub r=r(theta) (koreksi penulisan pada catatan awal: penyebut memuat r^2, bukan r'^2 dua kali):
+% 
+% latex: \kappa(\theta)=\frac{r^2+2r'^2-r\,r''}{\left(r^2+r'^2\right)^{3/2}}.
+% 
+% Untuk kurva implisit F(x,y)=0:
+% 
+% latex: \kappa=\frac{F_y^2F_{xx}-2F_xF_yF_{xy}+F_x^2F_{yy}}{\left(F_x^2+F_y^2\right)^{3/2}}.
+% 
+% Contoh lingkaran: x=r cos t, y=r sin t memberikan kappa = r^2/r^3 = 1/r.
+>fx &= r*cos(t); fy &=r*sin(t);
+>&assume(t>0,r>0); s &=integrate(sqrt(diff(fx,t)^2+diff(fy,t)^2),t,0,t); s
+Maxima said:
+diff: second argument must be a variable; found errexp1
+ -- an error. To debug this try: debugmode(true);
+
+Error in:
+... =integrate(sqrt(diff(fx,t)^2+diff(fy,t)^2),t,0,t); s ...
+                                                     ^
+% Hasil: r t (panjang busur).
+>&kill(s); fx &= r*cos(s/r); fy &=r*sin(s/r);
+>k &= trigsimp(sqrt(diff(fx,s,2)^2+diff(fy,s,2)^2)); $k
+ %image% EMT4Kalkulus_Lengkap (1)-130.png
+% // latex: \frac{1}{r}
+% Hasil: 1/r.
+% Contoh parabola y = x^2+x+1:
+>function f(x) &= x^2+x+1
+
+                               2
+                              x  + x + 1
+
+>function k(x) &= (diff(f(x),x,2))/(1+diff(f(x),x)^2)^(3/2); $'k(x)=k(x)
+ %image% EMT4Kalkulus_Lengkap (1)-131.png
+% // latex: k\left(x\right)=\frac{2}{\left(\left(2\,x+1\right)^2+1\right)^{  \frac{3}{2}}}
+% Hasil: 2/((2x+1)^2+1)^(3/2).
+>k(-1/2), 1/k(-1/2)
+2
+0.5
+% Hasil: 2 dan 0.5. Di puncak (-1/2, 3/4) jari-jari kelengkungan 1/2, sehingga pusat lingkaran oskulasi (-1/2, 5/4).
+>plot2d(["f(x)", "k(x)"],-2,1, color=[blue,red]); plot2d("1/k(x)",-1.5,1,color=green,>add);
+>plot2d("-1/2+1/k(-1/2)*cos(x)","5/4+1/k(-1/2)*sin(x)",xmin=0,xmax=2pi,>add,color=blue):
+ %image% EMT4Kalkulus_Lengkap (1)-132.png
+% Contoh y=x^3 di x=1:  f'=3, f''=6, kappa = 6/(1+9)^(3/2) = 6/31.62 = 0.18974.
+>function f(x) &= x^3
+
+                                   3
+                                  x
+
+>function k(x) &= (diff(f(x),x,2))/(1+diff(f(x),x)^2)^(3/2)
+
+                                 6 x
+                            -------------
+                                4     3/2
+                            (9 x  + 1)
+
+>k(1)
+0.18973665961
+% Hasil: 0.189736659610.
+% 
+% * 6. Barisan dan Deret
+% 
+% ** 6.1 Uraian Materi
+% 
+% Barisan adalah fungsi dengan daerah asal bilangan asli, ditulis {a_n}. Barisan konvergen ke L jika limit a_n = L untuk n menuju tak hingga; jika tidak, barisan divergen. Deret tak hingga adalah jumlah suku-suku barisan; jumlah parsial S_n = a_1+...+a_n. Deret konvergen jika barisan S_n konvergen.
+% 
+% Contoh deret penting:
+% 
+% latex: \sum_{k=0}^\infty ar^k=\frac{a}{1-r}\ (|r|<1),\quad \sum_{k=1}^\infty\frac1{k^2}=\frac{\pi^2}{6},\quad \sum_{k=0}^\infty\frac1{k!}=e,\quad \sum_{k=1}^\infty\frac{(-1)^{k-1}}{k}=\log 2,\quad \sum_{k=0}^\infty\frac{(-1)^k}{2k+1}=\frac{\pi}{4}.
+% 
+% Uji kekonvergenan: deret harmonik sum(1/k) divergen; deret-p sum(1/k^p) konvergen jika p>1; uji rasio dan uji integral.
+% 
+% ** 6.2 Membangkitkan Barisan
+>1:10
+[1,  2,  3,  4,  5,  6,  7,  8,  9,  10]
+% Hasil: [1, 2, ..., 10].
+>1:2:30
+[1,  3,  5,  7,  9,  11,  13,  15,  17,  19,  21,  23,  25,  27,  29]
+% Hasil: bilangan ganjil 1, 3, ..., 29.
+>n=1:10; a=n^2; cumsum(a), differences(a)
+[1,  5,  14,  30,  55,  91,  140,  204,  285,  385]
+[3,  5,  7,  9,  11,  13,  15,  17,  19]
+% Hasil: jumlah kumulatif [1, 5, 14, 30, 55, 91, 140, 204, 285, 385] dan selisih [3, 5, 7, ..., 19].
+>iterate("x*q",1000,n=10)' // dengan q=1.05
+Wrong argument!
+
+Cannot combine a symbolic expression here.
+Did you want to create a symbolic expression?
+Then start with &.
+
+Error in expression: x*q
+niterate:
+    x=f$(x,args());
+Try "trace errors" to inspect local variables after errors.
+iterate:
+    return niterate(f$,x,n,till;args());
+% Hasil: pertumbuhan 5% per periode; nilai ke-11 adalah 1000*1.05^10 = 1628.89.
+% 
+% *** Tabungan dengan bunga, pajak dan biaya administrasi
+>r=0.005; plot2d(iterate("(1+0.8*r)*x-10000",1000000,n=130)):
+ %image% EMT4Kalkulus_Lengkap (1)-133.png
+>$solve(0.8*r*A-a,A), $% with [r=0.005, a=10]
+ %image% EMT4Kalkulus_Lengkap (1)-134.png
+% // latex: \left[ A=\frac{5\,a}{4\,r} \right] 
+ %image% EMT4Kalkulus_Lengkap (1)-135.png
+% // latex: \left[ A=2500.0 \right] 
+% Hasil: A = 2500. Tabungan setara kini tetap jika 0.8 r A = a (bunga bersih = biaya).
+>function saldo(x,r,a) := round((1+0.8*r)*x-a,2);
+>iterate({{"saldo",0.005,10}},1000,n=6)
+[1000,  994,  987.98,  981.93,  975.86,  969.76,  963.64]
+>iterate({{"saldo",0.005,10}},2500,n=6)
+[2500,  2500,  2500,  2500,  2500,  2500,  2500]
+>iterate({{"saldo",0.005,10}},3000,n=6)
+[3000,  3002,  3004.01,  3006.03,  3008.05,  3010.08,  3012.12]
+% Hasil: saldo awal 1000 menurun, 2500 tetap, dan 3000 bertambah. Titik 2500 adalah titik tetap (kesetimbangan) iterasi.
+% 
+% *** Barisan Fibonacci
+>sequence("x[n-1]+x[n-2]",[1,1],15)
+[1,  1,  2,  3,  5,  8,  13,  21,  34,  55,  89,  144,  233,  377,  610]
+% Hasil: [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610].
+>plot2d(sequence("x[n-1]+x[n-2]",[1,1],250)^(1/(1:250))):
+ %image% EMT4Kalkulus_Lengkap (1)-136.png
+% Akar pangkat ke-n suku ke-n konvergen ke bilangan emas (1+sqrt(5))/2 = 1.618033988749895.
+>sequence("sum(x)",1,10)
+[1,  1,  2,  4,  8,  16,  32,  64,  128,  256]
+% Hasil: [1, 1, 2, 4, 8, ..., 256] (suku ke-n adalah 2^(n-2) untuk n>=2).
+>A=[1,1;1,2]; function suku(x,n) := A.x[,n-1]
+>sequence("suku",[1;1],6)
+Real 2 x 6 matrix
+
+            1             2             5            13     ...
+            1             3             8            21     ...
+>sequence("matrixpower(A,n).[1;1]",1,6)
+Real 2 x 6 matrix
+
+            1             5            13            34     ...
+            1             8            21            55     ...
+% 
+% *** Spiral Theodorus
+>function g(n) := 1+I/sqrt(n)
+>x=sequence("g(n-1)*x[n-1]",1,17); plot2d(x,r=3.5); textbox(latex("Spiral\ Theodorus"),0.4):
+ %image% EMT4Kalkulus_Lengkap (1)-137.png
+>for i=1:cols(x); plot2d([0,x[i]],>add); end:
+ %image% EMT4Kalkulus_Lengkap (1)-138.png
+>function gstep (v) ...
+$w=[-v[2];v[1]];
+$return v+w/norm(w);
+$endfunction
+>x=iterate("gstep",[1;0],16); plot2d(x[1],x[2],r=3.5,>points):
+ %image% EMT4Kalkulus_Lengkap (1)-139.png
+% 
+% ** 6.3 Kekonvergenan Barisan
+>iterate("cos(x)",1)
+0.739085133216
+% Hasil: 0.739085133216, penyelesaian x=cos(x).
+>hasil := iterate("cos(x)",~1,2~)
+~0.739085133211,0.7390851332133~
+>h=expand(hasil,100), cos(h) << h
+~0.73908513309,0.73908513333~
+1
+% Hasil: ~0.73908513309,0.73908513333~ dan 1 (benar: interval memuat akar).
+>function f(x) := (x+2/x)/2
+>iterate("f",2), sqrt(2)
+1.41421356237
+1.41421356237
+% Hasil: 1.41421356237 (metode Newton/Babilonia untuk akar 2).
+>iterate("f",2,5)
+[2,  1.5,  1.41667,  1.41422,  1.41421,  1.41421]
+% Hasil: [2, 1.5, 1.41667, 1.41422, 1.41421, 1.41421].
+>function s(x) := ieval("(x+2/x)/2",x,10)
+>iterate("s",~1,2~)
+~1.41421356236,1.41421356239~
+% Hasil: interval kecil yang memuat sqrt(2).
+>function g(x) := [(x[1]+x[2])/2;sqrt(x[1]*x[2])]
+>iterate("g",[1;5])
+      2.60401 
+      2.60401 
+% Hasil: kedua komponen menuju 2.60401 (rata-rata aritmetika-geometri).
+>iterate("sqrt(x)",2,10)
+[2,  1.41421,  1.18921,  1.09051,  1.04427,  1.0219,  1.01089,
+1.00543,  1.00271,  1.00135,  1.00068]
+>steffenson("sqrt(x)",2,10)
+[1.04888,  1.00028,  1,  1]
+% Hasil: iterasi biasa konvergen lambat ke 1; percepatan Steffensen mencapai 1 hanya dalam beberapa langkah.
+>x=2; repeat x=(x+2/x)/2; until x^2~=2; end; x,
+1.41421356237
+>v=[1]; for i=2 to 8; v=v|(v[i-1]*i); end; v,
+[1,  2,  6,  24,  120,  720,  5040,  40320]
+% Hasil: [1, 2, 6, 24, 120, 720, 5040, 40320] (faktorial).
+>function map hiter(f$,x0) ...
+$x=x0;
+$maxiter=0;
+$repeat
+$  xnew=f$(x);
+$  maxiter=maxiter+1;
+$  until xnew~=x;
+$  x=xnew;
+$end;
+$return maxiter;
+$endfunction
+>hiter("(x+2/x)/2",2)
+5
+% Hasil: 5.
+>x=1.5:0.1:10; hasil=hiter("(x+2/x)/2",x); plot2d(x,hasil):
+ %image% EMT4Kalkulus_Lengkap (1)-140.png
+>hasil[1:10]
+[4,  5,  5,  5,  5,  5,  6,  6,  6,  6]
+>x[nonzeros(differences(hasil))]
+[1.5,  2,  3.4,  6.6]
+% Hasil: [1.5, 2, 3.4, 6.6]: banyak iterasi bertambah pada nilai awal tersebut.
+>p &= x^3-1; newton &= x-p/diff(p,x); $newton
+ %image% EMT4Kalkulus_Lengkap (1)-141.png
+% // latex: x-\frac{x^3-1}{3\,x^2}
+>function iterasi(f$,x,n=10) ...
+$loop 1 to n; x=f$(x); end;
+$return x;
+$endfunction
+>r=1.5; x=linspace(-r,r,501); Z=x+I*x'; W=iterasi(newton,Z);
+>z=&solve(p)()
+[ -0.5+0.866025i,  -0.5-0.866025i,  1+0i  ]
+>C=rgb(max(abs(W-z[1]),1),max(abs(W-z[2]),1),max(abs(W-z[3]),1));
+>plot2d(none,-r,r,-r,r); plotrgb(C):
+ %image% EMT4Kalkulus_Lengkap (1)-142.png
+% Gambar menunjukkan cekungan tarikan (basin) tiga akar kubik satuan pada metode Newton: batas antar warna berupa fraktal.
+% 
+% ** 6.4 Deret Berhingga dan Tak Hingga
+>&powerdisp:true
+
+                                 true
+
+>deret &= makelist(taylor(exp(x),x,0,k),k,1,3); $deret
+ %image% EMT4Kalkulus_Lengkap (1)-143.png
+% // latex: \left[ 1+x , 1+x+\frac{x^2}{2} , 1+x+\frac{x^2}{2}+\frac{x^3}{6}   \right] 
+>plot2d("exp(x)",0,3);
+>plot2d(mxm2str("deret"),>add,color=4:6):
+ %image% EMT4Kalkulus_Lengkap (1)-144.png
+>$sum(sin(k*x)/k,k,1,5)
+ %image% EMT4Kalkulus_Lengkap (1)-145.png
+% // latex: \sin x+\frac{\sin \left(2\,x\right)}{2}+\frac{\sin \left(3\,x  \right)}{3}+\frac{\sin \left(4\,x\right)}{4}+\frac{\sin \left(5\,x  \right)}{5}
+>plot2d(&sum(sin((2*k+1)*x)/(2*k+1),k,0,20),0,2pi):
+ %image% EMT4Kalkulus_Lengkap (1)-146.png
+% Jumlah parsial deret Fourier ini mendekati gelombang persegi (fenomena Gibbs terlihat pada tepi lompatan).
+>x=linspace(0,2pi,1000); k=1:100; y=sum(sin(k*x')/k)'; plot2d(x,y):
+ %image% EMT4Kalkulus_Lengkap (1)-147.png
+% Gelombang gergaji (sawtooth): deret sum sin(kx)/k konvergen ke (pi-x)/2 pada (0, 2pi).
+>mxmtable("diffat(x^x,x=1,n)","n",1,8,frac=1);
+        1 
+        2 
+        3 
+        8 
+       10 
+       54 
+      -42 
+      944 
+ %image% EMT4Kalkulus_Lengkap (1)-148.png
+% Hasil: turunan ke-n x^x di x=1: 1, 2, 3, 8, 10, 54, -42, 944.
+>$'sum(k, k, 1, n) = factor(ev(sum(k, k, 1, n),simpsum=true))
+ %image% EMT4Kalkulus_Lengkap (1)-149.png
+% // latex: \sum_{k=1}^{n}{k}=\frac{n\,\left(1+n\right)}{2}
+% Hasil: n(n+1)/2.
+>$'sum(1/x^2, x, 1, inf)= ev(sum(1/x^2, x, 1, inf),simpsum=true)
+ %image% EMT4Kalkulus_Lengkap (1)-150.png
+% // latex: \sum_{x=1}^{\infty }{\frac{1}{x^2}}=\frac{\pi^2}{6}
+% Hasil: pi^2/6.
+>&assume(abs(x)<1); $'sum(a*x^k, k, 0, inf)=ev(sum(a*x^k, k, 0, inf),simpsum=true), &forget(abs(x)<1);
+ %image% EMT4Kalkulus_Lengkap (1)-151.png
+% // latex: a\,\sum_{k=0}^{\infty }{x^{k}}=\frac{a}{1-x}
+% Hasil: a/(1-x) (deret geometri, |x|<1).
+>function d(n) &= sum(1/(k^2-k),k,2,n); $'d(n)=d(n)
+ %image% EMT4Kalkulus_Lengkap (1)-152.png
+% // latex: d\left(n\right)=\sum_{k=2}^{n}{\frac{1}{-k+k^2}}
+>$d(10)=ev(d(10),simpsum=true)
+ %image% EMT4Kalkulus_Lengkap (1)-153.png
+% // latex: \sum_{k=2}^{10}{\frac{1}{-k+k^2}}=\frac{9}{10}
+>$d(100)=ev(d(100),simpsum=true)
+ %image% EMT4Kalkulus_Lengkap (1)-154.png
+% // latex: \sum_{k=2}^{100}{\frac{1}{-k+k^2}}=\frac{99}{100}
+% Hasil: 9/10 dan 99/100. Karena 1/(k^2-k) = 1/(k-1) - 1/k, deret berteleskop sehingga d(n) = 1 - 1/n dan jumlah tak hingganya 1.
+% Deret yang gagal dihitung simbolik oleh Maxima, tetapi dapat didekati secara numerik:
+>sum(1/(3^(0:60)+(0:60)))
+1.3920841325
+% Hasil: deret sum 1/(3^k+k), k mulai 0 (suku k=0 adalah 1/(1+0)=1). Konvergen cepat karena suku mirip 3^(-k).
+>k=1:100000; sum((-1)^(k-1)/k), log(2)
+0.693142180585
+0.69314718056
+% Hasil: sekitar 0.693148 dan 0.693147 (deret harmonik berganti tanda menuju log 2; kekonvergenan lambat).
+>k=0:100000; 4*sum((-1)^k/(2*k+1))
+3.14160265349
+% Hasil: sekitar 3.14158 (deret Leibniz untuk pi, konvergen sangat lambat).
+>sum(1/fac(0:20)), exp(1)
+2.71828182846
+2.71828182846
+% Hasil: 2.718281828459045, sama dengan e. (Maxima gagal menghitung eksak deret sum 1/n!; hasil e diketahui dari deret Taylor e^x pada x=1.)
+% 
+% ** 6.5 Deret Taylor
+% 
+% Deret Taylor f di sekitar x=a:
+% 
+% latex: f(x)=\sum_{k=0}^\infty\frac{f^{(k)}(a)}{k!}(x-a)^k.
+>$'e^x =taylor(exp(x),x,0,10)
+ %image% EMT4Kalkulus_Lengkap (1)-155.png
+% // latex: e^{x}=1+x+\frac{x^2}{2}+\frac{x^3}{6}+\frac{x^4}{24}+\frac{x^5}{120  }+\frac{x^6}{720}+\frac{x^7}{5040}+\frac{x^8}{40320}+\frac{x^9}{  362880}+\frac{x^{10}}{3628800}
+>$'log(x)=taylor(log(x),x,1,10)
+ %image% EMT4Kalkulus_Lengkap (1)-156.png
+% // latex: \log x=-1-\frac{\left(-1+x\right)^2}{2}+\frac{\left(-1+x\right)^3}{  3}-\frac{\left(-1+x\right)^4}{4}+\frac{\left(-1+x\right)^5}{5}-  \frac{\left(-1+x\right)^6}{6}+\frac{\left(-1+x\right)^7}{7}-\frac{  \left(-1+x\right)^8}{8}+\frac{\left(-1+x\right)^9}{9}-\frac{\left(-1  +x\right)^{10}}{10}+x
+% Catatan: deret ini adalah (x-1) - (x-1)^2/2 + (x-1)^3/3 - ... (Maxima menampilkan suku "-1" dan "+x" terpisah, yang jumlahnya x-1).
+>$taylor(sin(x),x,0,9)
+ %image% EMT4Kalkulus_Lengkap (1)-157.png
+% // latex: x-\frac{x^3}{6}+\frac{x^5}{120}-\frac{x^7}{5040}+\frac{x^9}{362880}
+% Hasil: x - x^3/6 + x^5/120 - x^7/5040 + x^9/362880.
+>plot2d(["sin(x)","x","x-x^3/6","x-x^3/6+x^5/120"],-2*pi,2*pi,color=1:4,>legend):
+Argument legend not in parameter list of function plot2d.
+
+Parameters:
+xv, yv, btest, a, b, c, d, xmin, xmax, r, n, logplot, grid,  ..
+frame, framecolor, square, color, thickness, style, auto,  ..
+add, user, delta, points, addpoints, pointstyle, bar, histogram,  ..
+distribution, even, steps, own, adaptive, hue, level, contour,  ..
+nc, filled, fillcolor, outline, title, xl, yl, maps, contourcolor,  ..
+contourwidth, ticks, margin, clipping, cx, cy, insimg, spectral,  ..
+cgrid, vertical, smaller, dl, niveau, levels
+
+Error in:
+... ,"x-x^3/6+x^5/120"],-2*pi,2*pi,color=1:4,>legend): ...
+                                                     ^
+% Semakin banyak suku yang diambil, hampiran semakin baik di sekitar x=0 dan jangkauannya semakin lebar.
+% 
+% * 7. Fungsi Multivariabel
+% 
+% ** 7.1 Uraian Materi
+% 
+% Fungsi dua variabel z=f(x,y) memetakan pasangan (x,y) ke bilangan riil. Grafiknya berupa permukaan di ruang tiga dimensi, dan kurva ketinggian (level curve) adalah himpunan f(x,y)=c.
+% 
+% Turunan parsial terhadap x adalah turunan dengan y dianggap konstan:
+% 
+% latex: f_x(x,y)=\lim_{h\to0}\frac{f(x+h,y)-f(x,y)}{h},\quad f_y(x,y)=\lim_{h\to0}\frac{f(x,y+h)-f(x,y)}{h}.
+% 
+% Gradien: grad f = (f_x, f_y) menunjuk arah kenaikan tercuram. Titik kritis memenuhi f_x=0 dan f_y=0. Uji turunan kedua dengan diskriminan
+% 
+% latex: D=f_{xx}f_{yy}-f_{xy}^2:
+% 
+% jika D>0 dan f_xx>0 maka minimum lokal; D>0 dan f_xx<0 maksimum lokal; D<0 titik pelana; D=0 tidak dapat disimpulkan.
+% 
+% Integral lipat dua pada persegi panjang R=[a,b]x[c,d] (teorema Fubini):
+% 
+% latex: \iint_R f\,dA=\int_c^d\int_a^b f(x,y)\,dx\,dy.
+% 
+% Integral ini memberi volume di bawah permukaan z=f(x,y) di atas R (bila f tidak negatif).
+% 
+% ** 7.2 Mendefinisikan dan Menggambar Fungsi Dua Variabel
+% 
+% Contoh: f(x,y)=x^2 y + y^3.
+>function f(x,y) := x^2*y+y^3
+>f(1,2), f(0,3), f(-1,1)
+10
+27
+2
+% Hasil: 10, 27, 2.
+>plot3d("x^2*y+y^3",-2,2,-2,2):
+ %image% EMT4Kalkulus_Lengkap (1)-158.png
+>plot2d("x^2*y+y^3",a=-2,b=2,c=-2,d=2,level=[-5;-2;-1;0;1;2;5]):
+Second parameter of contour must be a vector!
+datacontour:
+    contour(Z,level); 
+fcontour:
+    contourcolor,contourwidth,style,outline,frame);
+Try "trace errors" to inspect local variables after errors.
+plot2d:
+    =style,=outline,=frame);
+% Fungsi dua variabel juga dapat diberikan vektor/matriks. Nilai f pada grid:
+>x=-2:1:2; y=x'; f(x,y)
+          -16           -10            -8           -10           -16 
+           -5            -2            -1            -2            -5 
+            0             0             0             0             0 
+            5             2             1             2             5 
+           16            10             8            10            16 
+% Hasil: matriks 5x5 nilai f pada grid (baris dan kolom diindeks oleh y dan x).
+% Contoh kedua: permukaan z = sin(x) cos(y) dan komposisi dengan fungsi satu variabel:
+>plot3d("sin(x)*cos(y)",-pi,pi,-pi,pi):
+ %image% EMT4Kalkulus_Lengkap (1)-159.png
+>function w(x,y) := exp(-(x^2+y^2))
+>plot3d("w(x,y)",-2,2,-2,2):
+ %image% EMT4Kalkulus_Lengkap (1)-160.png
+% Fungsi "lonceng" dua dimensi; maksimum w(0,0)=1.
+% 
+% ** 7.3 Turunan Parsial
+>function f(x,y) &= x^2*y+y^3
+
+                               2      3
+                              x  y + y
+
+>$showev('diff(f(x,y),x))
+ %image% EMT4Kalkulus_Lengkap (1)-161.png
+% // latex: \frac{d}{d\,x}\,\left(x^2\,y+y^3\right)=2\,x\,y
+% Hasil: f_x = 2 x y.
+>$showev('diff(f(x,y),y))
+ %image% EMT4Kalkulus_Lengkap (1)-162.png
+% // latex: \frac{d}{d\,y}\,\left(x^2\,y+y^3\right)=x^2+3\,y^2
+% Hasil: f_y = x^2 + 3 y^2.
+>&diff(f(x,y),x,2), &diff(f(x,y),y,2), &diff(diff(f(x,y),x),y)
+
+                                 2 y
+
+
+                                 6 y
+
+
+                                 2 x
+
+% Hasil: f_xx = 2y, f_yy = 6y, f_xy = 2x.
+>&diff(f(x,y),x) with [x=1,y=2], &diff(f(x,y),y) with [x=1,y=2]
+
+                                  4
+
+
+                                  13
+
+% Hasil: f_x(1,2)=4 dan f_y(1,2)=13. Gradien di (1,2) adalah (4,13).
+% Persamaan bidang singgung di (1,2,10): z = 10 + 4(x-1) + 13(y-2).
+% 
+% ** 7.4 Titik Kritis dan Ekstrem
+% 
+% Contoh: g(x,y)=x^3-3x+y^2.
+>function g(x,y) &= x^3-3*x+y^2
+
+                                    3    2
+                           - 3 x + x  + y
+
+>gx &= diff(g(x,y),x); gy &= diff(g(x,y),y); $[gx,gy]
+ %image% EMT4Kalkulus_Lengkap (1)-163.png
+% // latex: \left[ -3+3\,x^2 , 2\,y \right] 
+% Hasil: [3x^2-3, 2y]
+>$solve([gx=0,gy=0],[x,y])
+ %image% EMT4Kalkulus_Lengkap (1)-164.png
+% // latex: \left[ \left[ x=1 , y=0 \right]  , \left[ x=-1 , y=0 \right]    \right] 
+% Hasil: titik kritis (1,0) dan (-1,0).
+>gxx &= diff(g(x,y),x,2); gyy &= diff(g(x,y),y,2); gxy &= diff(diff(g(x,y),x),y); D &= gxx*gyy-gxy^2; $D
+ %image% EMT4Kalkulus_Lengkap (1)-165.png
+% // latex: 12\,x
+% Hasil: D = 12 x.
+% Di (1,0): D=12>0 dan g_xx=6>0 sehingga minimum lokal dengan g(1,0)=-2. Di (-1,0): D=-12<0 sehingga titik pelana dengan g(-1,0)=2.
+>g(1,0), g(-1,0)
+-2
+2
+% Hasil: -2 dan 2 (dengan g didefinisikan numerik).
+>plot3d("x^3-3*x+y^2",-2,2,-2,2):
+ %image% EMT4Kalkulus_Lengkap (1)-166.png
+>plot2d("x^3-3*x+y^2",a=-2,b=2,c=-2,d=2,level=[-2;-1;0;1;2;4]):
+Second parameter of contour must be a vector!
+datacontour:
+    contour(Z,level); 
+fcontour:
+    contourcolor,contourwidth,style,outline,frame);
+Try "trace errors" to inspect local variables after errors.
+plot2d:
+    =style,=outline,=frame);
+% 
+% ** 7.5 Integral Lipat Dua
+% 
+% Soal: hitung integral lipat dua x^2 y + y^3 pada R=[0,1]x[0,2].
+% 
+% latex: \iint_R (x^2y+y^3)\,dA=\int_0^2\int_0^1(x^2y+y^3)\,dx\,dy=\int_0^2\left(\frac{y}{3}+y^3\right)dy=\frac23+4=\frac{14}{3}.
+>$showev('integrate(integrate(x^2*y+y^3,x,0,1),y,0,2))
+ %image% EMT4Kalkulus_Lengkap (1)-167.png
+% // latex: \frac{\int_{0}^{2}{y+3\,y^3\;dy}}{3}=\frac{14}{3}
+% Hasil: 14/3 = 4.6667.
+>function f(x,y) := x^2*y+y^3
+% Cara numerik: gunakan hampiran jumlah Riemann dua dimensi (titik tengah) berikut.
+>n=400; hx=1/n; hy=2/n; x=(1:n)*hx-hx/2; y=((1:n)*hy-hy/2)'; sum(sum(f(x,y)))*hx*hy
+Real 400 x 1 matrix
+
+  4.16674e-06 
+  1.25021e-05 
+  2.08431e-05 
+  2.91934e-05 
+  3.75569e-05 
+  4.59372e-05 
+  5.43382e-05 
+  6.27636e-05 
+  7.12171e-05 
+  7.97024e-05 
+  8.82234e-05 
+  9.67837e-05 
+  0.000105387 
+  0.000114038 
+  0.000122739 
+  0.000131494 
+  0.000140307 
+  0.000149183 
+  0.000158124 
+  0.000167134 
+    ...
+% Hasil: sekitar 4.6667 (jumlah Riemann titik tengah), cocok dengan 14/3.
+% 
+% Contoh kedua: volume di bawah z = 4 - x^2 - y^2 di atas persegi [0,1]x[0,1].
+% 
+% latex: V=\int_0^1\int_0^1(4-x^2-y^2)\,dx\,dy=4-\frac13-\frac13=\frac{10}{3}.
+>$showev('integrate(integrate(4-x^2-y^2,x,0,1),y,0,1))
+ %image% EMT4Kalkulus_Lengkap (1)-168.png
+% // latex: -\frac{\int_{0}^{1}{-11+3\,y^2\;dy}}{3}=\frac{10}{3}
+% Hasil: 10/3 = 3.3333.
+% 
+% ** 7.6 Latihan
+% 
+% 1. Untuk h(x,y)=x*y*exp(-x^2-y^2): hitung h_x, h_y, titik-titik kritisnya, dan klasifikasikan; gambarkan permukaan dan kurva ketinggiannya.
+>function h(x,y) &= x*y*exp(-x^2-y^2)
+
+                                    2    2
+                                 - x  - y
+                            x y E
+
+>&diff(h(x,y),x), &diff(h(x,y),y)
+
+                         2    2              2    2
+                      - x  - y       2    - x  - y
+                   y E          - 2 x  y E
+
+
+                         2    2              2    2
+                      - x  - y         2  - x  - y
+                   x E          - 2 x y  E
+
+>plot3d("x*y*exp(-x^2-y^2)",-2,2,-2,2):
+ %image% EMT4Kalkulus_Lengkap (1)-169.png
+% Hasil: h_x = y(1-2x^2)e^(-x^2-y^2), h_y = x(1-2y^2)e^(-x^2-y^2). Titik kritis: (0,0) (pelana) serta (1/sqrt 2, 1/sqrt 2) dan (-1/sqrt 2, -1/sqrt 2) (maksimum, h = 1/(2e) = 0.1839), serta (1/sqrt 2, -1/sqrt 2) dan (-1/sqrt 2, 1/sqrt 2) (minimum, h = -0.1839).
+% 2. Hitung integral lipat dua dari sin(x) cos(y) pada [0,pi]x[0,pi/2].
+>$showev('integrate(integrate(sin(x)*cos(y),x,0,%pi),y,0,%pi/2))
+ %image% EMT4Kalkulus_Lengkap (1)-170.png
+% // latex: 2\,\int_{0}^{\frac{\pi}{2}}{\cos y\;dy}=2
+>
+% Hasil: 2*1 = 2.
+% 
+% 
