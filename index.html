@@ -4,13 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kumpulan Tugas Apkom - Rifdah Nur Ramadhani</title>
-    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Poppins', sans-serif;
             background-color: #eef2f6;
@@ -30,15 +28,8 @@
             flex-wrap: wrap;
             gap: 15px;
         }
-        .student-info h1 {
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
-        .student-info p {
-            font-size: 13px;
-            opacity: 0.9;
-        }
+        .student-info h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+        .student-info p { font-size: 13px; opacity: 0.9; }
         .btn-download {
             background-color: #ffffff;
             color: #1e3a8a;
@@ -50,10 +41,7 @@
             transition: all 0.2s ease;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
         }
-        .btn-download:hover {
-            background-color: #f8fafc;
-            transform: translateY(-2px);
-        }
+        .btn-download:hover { background-color: #f8fafc; transform: translateY(-2px); }
         .task-menu {
             display: flex;
             justify-content: center;
@@ -73,79 +61,49 @@
             cursor: pointer;
             transition: all 0.2s ease;
         }
-        .task-btn:hover {
-            border-color: #3b82f6;
-        }
-        .task-btn.active {
-            background-color: #1e3a8a;
-            color: white;
-            border-color: #1e3a8a;
-        }
-        main {
-            flex: 1;
-            padding: 15px 20px 20px;
+        .task-btn:hover { border-color: #3b82f6; }
+        .task-btn.active { background-color: #1e3a8a; color: white; border-color: #1e3a8a; }
+        .file-bar {
             display: flex;
             justify-content: center;
+            gap: 10px;
+            padding: 12px 20px 0;
+            flex-wrap: wrap;
+            min-height: 12px;
         }
-        .pdf-container {
+        .file-bar a {
+            background-color: #e2e8f0;
+            color: #1e293b;
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .file-bar a:hover { background-color: #cbd5e1; }
+        main { flex: 1; padding: 15px 20px 20px; display: flex; justify-content: center; }
+        .viewer {
             width: 100%;
             max-width: 1000px;
             background: white;
             border-radius: 12px;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
             overflow: hidden;
-            height: calc(100vh - 185px);
+            height: calc(100vh - 230px);
             min-height: 500px;
         }
-        iframe {
+        iframe { width: 100%; height: 100%; border: none; display: block; }
+        .gallery { display: none; height: 100%; overflow-y: auto; padding: 20px; }
+        .gallery img {
+            display: block;
             width: 100%;
-            height: 100%;
-            border: none;
-        }
-        .latex-box {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100%;
-            padding: 30px;
-            text-align: center;
-            gap: 14px;
-        }
-        .latex-box h2 {
-            color: #1e3a8a;
-            font-size: 20px;
-        }
-        .latex-box p {
-            color: #475569;
-            font-size: 14px;
-            max-width: 500px;
-        }
-        .latex-actions {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            justify-content: center;
-            margin-top: 8px;
-        }
-        .btn-primary {
-            background-color: #1e3a8a;
-            color: white;
-            text-decoration: none;
-            padding: 10px 20px;
+            max-width: 900px;
+            margin: 0 auto 16px;
+            border: 1px solid #e2e8f0;
             border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
         }
-        .btn-secondary {
-            background-color: #e2e8f0;
-            color: #1e293b;
-            text-decoration: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-        }
+        .fallback { text-align: center; font-size: 12px; color: #64748b; padding: 0 20px 14px; }
+        .fallback a { color: #1e3a8a; }
     </style>
 </head>
 <body>
@@ -154,51 +112,109 @@
             <h1>Kumpulan Tugas Aplikasi Komputer</h1>
             <p>Nama: <strong>Rifdah Nur Ramadhani</strong> &bull; NIM: <strong>25030630083</strong> &bull; Kelas: <strong>MAT F</strong></p>
         </div>
-        <a id="downloadLink" href="tugasApkom1_RifdahNurRamadhani.docx.pdf" class="btn-download" download>Unduh Dokumen Ini</a>
+        <a id="downloadLink" href="#" class="btn-download" download>Unduh Dokumen Ini</a>
     </header>
 
-    <div class="task-menu">
-        <button class="task-btn active" onclick="gantiTugas('tugasApkom1_RifdahNurRamadhani.docx.pdf', this, 'pdf')">Tugas 1</button>
-        <button class="task-btn" onclick="gantiTugas('tugasApkom2_RifdahNurRamadhani.docx.pdf', this, 'pdf')">Tugas 2</button>
-        <button class="task-btn" onclick="gantiTugas('TugasAplikom3&4Rifdah25030630083.tex', this, 'latex')">Tugas 3 &amp; 4</button>
-    </div>
+    <div class="task-menu" id="taskMenu"></div>
+    <div class="file-bar" id="fileBar"></div>
 
     <main>
-        <div class="pdf-container">
-            <iframe id="pdfViewer" src="tugasApkom1_RifdahNurRamadhani.docx.pdf"></iframe>
-            <div id="latexBox" class="latex-box">
-                <h2>Tugas 3 &amp; 4 (Dokumen LaTeX)</h2>
-                <p>Tugas ini tersimpan dalam format kode sumber LaTeX (<code>.tex</code>) dan berkas pendamping (<code>.en</code>). Silakan pilih berkas di bawah untuk mengunduh atau melihat isinya di GitHub:</p>
-                <div class="latex-actions">
-                    <a href="TugasAplikom3%264Rifdah25030630083.tex" class="btn-primary" download>Unduh File .tex</a>
-                    <a href="TugasAplikom3%264Rifdah25030630083.en" class="btn-secondary" download>Unduh File .en</a>
-                    <a href="https://github.com" class="btn-secondary" target="_blank">Lihat Kode di GitHub</a>
-                </div>
-            </div>
+        <div class="viewer">
+            <iframe id="pdfViewer" title="Tampilan dokumen"></iframe>
+            <div id="gallery" class="gallery"></div>
         </div>
     </main>
+    <p class="fallback">PDF tidak tampil di perangkat Anda? Gunakan tombol <a href="#" id="fallbackLink" target="_blank" rel="noopener">buka di tab baru</a>.</p>
 
     <script>
-        function gantiTugas(namaFile, tombolDiklik, tipe) {
-            const urlAman = encodeURIComponent(namaFile);
-            const pdfViewer = document.getElementById('pdfViewer');
-            const latexBox = document.getElementById('latexBox');
+        // Daftar tugas. Nama file harus SAMA PERSIS (huruf besar/kecil) dengan yang ada di repositori.
+        const TUGAS = [
+            { label: 'Tugas 1', tipe: 'pdf', file: 'tugasApkom1_RifdahNurRamadhani.docx.pdf', extra: [] },
+            { label: 'Tugas 2', tipe: 'pdf', file: 'tugasApkom2_RifdahNurRamadhani.docx.pdf', extra: [] },
+            { label: 'Tugas 3 & 4', tipe: 'pdf', file: 'TugasAplikom3&4Rifdah25030630083.pdf',
+              extra: [['Berkas .pdf', 'TugasAplikom3&4Rifdah25030630083.pdf'],
+                      ['Berkas .tex', 'TugasAplikom3&4Rifdah25030630083.tex'],
+                      ['Berkas .en', 'TugasAplikom3&4Rifdah25030630083.en']] },
+            { label: 'Tugas 5 & 6', tipe: 'pdf', file: 'TugasAplikom5&6Rifdah25030630083.pdf',
+              extra: [['Berkas .pdf', 'TugasAplikom5&6Rifdah25030630083.pdf'],
+                      ['Berkas .tex', 'TugasAplikom5&6Rifdah25030630083.pdf.tex'],
+                      ['Berkas .en', 'TugasAplikom5&6Rifdah25030630083.pdf.en']],
+              galeri: true }
+        ];
+        const GAMBAR = Array.from({ length: 96 }, (_, k) => 'Catatan_EMT_Plot2D (2)-' + String(k + 1).padStart(3, '0') + '.png');
 
-            document.getElementById('downloadLink').href = urlAman;
+        const url = nama => encodeURI(nama).replace(/&/g, '%26').replace(/#/g, '%23');
+        const pdfViewer = document.getElementById('pdfViewer');
+        const gallery = document.getElementById('gallery');
+        const dl = document.getElementById('downloadLink');
+        const fb = document.getElementById('fallbackLink');
+        const fileBar = document.getElementById('fileBar');
+        let galeriDimuat = false;
 
-            if (tipe === 'pdf') {
-                pdfViewer.style.display = 'block';
-                latexBox.style.display = 'none';
-                pdfViewer.src = urlAman;
-            } else {
-                pdfViewer.style.display = 'none';
-                latexBox.style.display = 'flex';
+        function tampilGaleri() {
+            pdfViewer.style.display = 'none';
+            pdfViewer.removeAttribute('src');
+            gallery.style.display = 'block';
+            if (!galeriDimuat) {
+                GAMBAR.forEach((g, k) => {
+                    const im = new Image();
+                    im.loading = 'lazy';
+                    im.alt = 'Catatan EMT halaman ' + (k + 1);
+                    im.src = url(g);
+                    gallery.appendChild(im);
+                });
+                galeriDimuat = true;
+            }
+            gallery.scrollTop = 0;
+        }
+
+        function tampilPdf(t) {
+            gallery.style.display = 'none';
+            pdfViewer.style.display = 'block';
+            pdfViewer.src = url(t.file);
+        }
+
+        function tampil(i, mode) {
+            const t = TUGAS[i];
+            mode = mode || 'pdf';
+            document.querySelectorAll('.task-btn').forEach((b, k) => b.classList.toggle('active', k === i));
+            fileBar.innerHTML = '';
+
+            dl.href = url(t.file);
+            dl.setAttribute('download', t.file);
+            fb.href = url(t.file);
+
+            if (t.galeri) {
+                [['pdf', 'Dokumen PDF'], ['galeri', 'Catatan EMT (gambar)']].forEach(([m, nama]) => {
+                    const a = document.createElement('a');
+                    a.href = '#';
+                    a.textContent = nama;
+                    if (m === mode) a.style.cssText = 'background:#1e3a8a;color:#fff';
+                    a.onclick = e => { e.preventDefault(); tampil(i, m); };
+                    fileBar.appendChild(a);
+                });
             }
 
-            const semuaTombol = document.querySelectorAll('.task-btn');
-            semuaTombol.forEach(btn => btn.classList.remove('active'));
-            tombolDiklik.classList.add('active');
+            if (mode === 'galeri') tampilGaleri(); else tampilPdf(t);
+
+            t.extra.forEach(([nama, f]) => {
+                const a = document.createElement('a');
+                a.href = url(f);
+                a.textContent = nama;
+                a.setAttribute('download', f);
+                fileBar.appendChild(a);
+            });
         }
+
+        const menu = document.getElementById('taskMenu');
+        TUGAS.forEach((t, i) => {
+            const b = document.createElement('button');
+            b.className = 'task-btn';
+            b.textContent = t.label;
+            b.onclick = () => tampil(i);
+            menu.appendChild(b);
+        });
+        tampil(0);
     </script>
 </body>
 </html>
