@@ -3,44 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tugas Apkom 1 - Rifdah Nur Ramadhani</title>
+    <title>Kumpulan Tugas Apkom - Rifdah Nur Ramadhani</title>
+    <link href="https://googleapis.com" rel="stylesheet">
     <style>
-        body, html {
+        * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            height: 100%;
-            overflow: hidden;
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f9;
         }
-        .header {
-            background-color: #24292e;
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #eef2f6;
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
             color: white;
-            padding: 10px 20px;
+            padding: 20px 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
         }
-        .header a {
-            background-color: #2ea44f;
-            color: white;
+        .student-info h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .student-info p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        .btn-download {
+            background-color: #ffffff;
+            color: #1e3a8a;
             text-decoration: none;
-            padding: 6px 12px;
-            border-radius: 5px;
+            padding: 10px 18px;
+            border-radius: 8px;
             font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+        .btn-download:hover {
+            background-color: #f8fafc;
+            transform: translateY(-2px);
+        }
+        .task-menu {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 20px 0;
+            flex-wrap: wrap;
+        }
+        .task-btn {
+            background-color: white;
+            color: #1e3a8a;
+            border: 2px solid #cbd5e1;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .task-btn:hover {
+            border-color: #3b82f6;
+        }
+        .task-btn.active {
+            background-color: #1e3a8a;
+            color: white;
+            border-color: #1e3a8a;
+        }
+        main {
+            flex: 1;
+            padding: 15px 20px 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .pdf-container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            height: calc(100vh - 185px);
+            min-height: 500px;
         }
         iframe {
             width: 100%;
-            height: calc(100% - 45px);
+            height: 100%;
             border: none;
         }
     </style>
 </head>
 <body>
-    <div class="header">
-        <span>Tugas Apkom 1 - Rifdah Nur Ramadhani</span>
-        <a href="tugasApkom1_RifdahNurRamadhani.docx.pdf" download>Unduh PDF</a>
+    <header>
+        <div class="student-info">
+            <h1>Kumpulan Tugas Aplikasi Komputer</h1>
+            <p>Nama: <strong>Rifdah Nur Ramadhani</strong> &bull; NIM: <strong>25030630083</strong> &bull; Kelas: <strong>MAT F</strong></p>
+        </div>
+        <a id="downloadLink" href="tugasApkom1_RifdahNurRamadhani.docx.pdf" class="btn-download" download>Unduh Dokumen Ini</a>
+    </header>
+
+    <div class="task-menu">
+        <button class="task-btn active" onclick="gantiTugas('tugasApkom1_RifdahNurRamadhani.docx.pdf', this)">Tugas 1</button>
+        <button class="task-btn" onclick="gantiTugas('tugasApkom2_RifdahNurRamadhani.docx.pdf', this)">Tugas 2</button>
     </div>
-    <iframe src="tugasApkom1_RifdahNurRamadhani.docx.pdf"></iframe>
+
+    <main>
+        <div class="pdf-container">
+            <iframe id="pdfViewer" src="tugasApkom1_RifdahNurRamadhani.docx.pdf"></iframe>
+        </div>
+    </main>
+
+    <script>
+        function gantiTugas(namaFile, tombolDiklik) {
+            document.getElementById('pdfViewer').src = namaFile;
+            document.getElementById('downloadLink').href = namaFile;
+
+            const semuaTombol = document.querySelectorAll('.task-btn');
+            semuaTombol.forEach(btn => btn.classList.remove('active'));
+            tombolDiklik.classList.add('active');
+        }
+    </script>
 </body>
 </html>
