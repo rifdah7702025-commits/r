@@ -102,6 +102,50 @@
             height: 100%;
             border: none;
         }
+        .latex-box {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 30px;
+            text-align: center;
+            gap: 14px;
+        }
+        .latex-box h2 {
+            color: #1e3a8a;
+            font-size: 20px;
+        }
+        .latex-box p {
+            color: #475569;
+            font-size: 14px;
+            max-width: 500px;
+        }
+        .latex-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .btn-primary {
+            background-color: #1e3a8a;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: #1e293b;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -114,22 +158,42 @@
     </header>
 
     <div class="task-menu">
-        <button class="task-btn active" onclick="gantiTugas('tugasApkom1_RifdahNurRamadhani.docx.pdf', this)">Tugas 1</button>
-        <button class="task-btn" onclick="gantiTugas('tugasApkom2_RifdahNurRamadhani.docx.pdf', this)">Tugas 2</button>
-        <button class="task-btn" onclick="gantiTugas('TugasAplikom3&4Rifdah25030630083.pdf', this)">Tugas 3 &amp; 4</button>
+        <button class="task-btn active" onclick="gantiTugas('tugasApkom1_RifdahNurRamadhani.docx.pdf', this, 'pdf')">Tugas 1</button>
+        <button class="task-btn" onclick="gantiTugas('tugasApkom2_RifdahNurRamadhani.docx.pdf', this, 'pdf')">Tugas 2</button>
+        <button class="task-btn" onclick="gantiTugas('TugasAplikom3&4Rifdah25030630083.tex', this, 'latex')">Tugas 3 &amp; 4</button>
     </div>
 
     <main>
         <div class="pdf-container">
             <iframe id="pdfViewer" src="tugasApkom1_RifdahNurRamadhani.docx.pdf"></iframe>
+            <div id="latexBox" class="latex-box">
+                <h2>Tugas 3 &amp; 4 (Dokumen LaTeX)</h2>
+                <p>Tugas ini tersimpan dalam format kode sumber LaTeX (<code>.tex</code>) dan berkas pendamping (<code>.en</code>). Silakan pilih berkas di bawah untuk mengunduh atau melihat isinya di GitHub:</p>
+                <div class="latex-actions">
+                    <a href="TugasAplikom3%264Rifdah25030630083.tex" class="btn-primary" download>Unduh File .tex</a>
+                    <a href="TugasAplikom3%264Rifdah25030630083.en" class="btn-secondary" download>Unduh File .en</a>
+                    <a href="https://github.com" class="btn-secondary" target="_blank">Lihat Kode di GitHub</a>
+                </div>
+            </div>
         </div>
     </main>
 
     <script>
-        function gantiTugas(namaFile, tombolDiklik) {
+        function gantiTugas(namaFile, tombolDiklik, tipe) {
             const urlAman = encodeURIComponent(namaFile);
-            document.getElementById('pdfViewer').src = urlAman;
+            const pdfViewer = document.getElementById('pdfViewer');
+            const latexBox = document.getElementById('latexBox');
+
             document.getElementById('downloadLink').href = urlAman;
+
+            if (tipe === 'pdf') {
+                pdfViewer.style.display = 'block';
+                latexBox.style.display = 'none';
+                pdfViewer.src = urlAman;
+            } else {
+                pdfViewer.style.display = 'none';
+                latexBox.style.display = 'flex';
+            }
 
             const semuaTombol = document.querySelectorAll('.task-btn');
             semuaTombol.forEach(btn => btn.classList.remove('active'));
