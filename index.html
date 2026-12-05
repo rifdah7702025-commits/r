@@ -116,7 +116,7 @@
     <div class="task-menu">
         <button class="task-btn active" onclick="gantiTugas('TugasApkom1_RifdahNurRamadhani.docx.pdf', this)">Tugas 1</button>
         <button class="task-btn" onclick="gantiTugas('TugasApkom2_RifdahNurRamadhani.docx.pdf', this)">Tugas 2</button>
-        <button class="task-btn" onclick="gantiTugas('TugasAplikom3&4Rifdah25030630083.tex', this)">Tugas 3 &amp; 4 (.tex)</button>
+        <button class="task-btn" onclick="gantiTugas('TugasAplikom3&4Rifdah25030630083.pdf', this)">Tugas 3 &amp; 4</button>
     </div>
 
     <main>
@@ -127,8 +127,9 @@
 
     <script>
         function gantiTugas(namaFile, tombolDiklik) {
-            document.getElementById('pdfViewer').src = namaFile;
-            document.getElementById('downloadLink').href = namaFile;
+            const urlAman = encodeURIComponent(namaFile);
+            document.getElementById('pdfViewer').src = urlAman;
+            document.getElementById('downloadLink').href = urlAman;
 
             const semuaTombol = document.querySelectorAll('.task-btn');
             semuaTombol.forEach(btn => btn.classList.remove('active'));
