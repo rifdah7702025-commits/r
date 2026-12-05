@@ -128,20 +128,39 @@
 
     <script>
         // Daftar tugas. Nama file harus SAMA PERSIS (huruf besar/kecil) dengan yang ada di repositori.
+        // Gambar ditulis sebagai awalan nama file + daftar rentang nomor [dari, sampai].
         const TUGAS = [
-            { label: 'Tugas 1', tipe: 'pdf', file: 'tugasApkom1_RifdahNurRamadhani.docx.pdf', extra: [] },
-            { label: 'Tugas 2', tipe: 'pdf', file: 'tugasApkom2_RifdahNurRamadhani.docx.pdf', extra: [] },
-            { label: 'Tugas 3 & 4', tipe: 'pdf', file: 'TugasAplikom3&4Rifdah25030630083.pdf',
+            { label: 'Tugas 1', file: 'tugasApkom1_RifdahNurRamadhani.docx.pdf', extra: [] },
+            { label: 'Tugas 2', file: 'tugasApkom2_RifdahNurRamadhani.docx.pdf', extra: [] },
+            { label: 'Tugas 3 & 4', file: 'TugasAplikom3&4Rifdah25030630083.pdf',
               extra: [['Berkas .pdf', 'TugasAplikom3&4Rifdah25030630083.pdf'],
                       ['Berkas .tex', 'TugasAplikom3&4Rifdah25030630083.tex'],
                       ['Berkas .en', 'TugasAplikom3&4Rifdah25030630083.en']] },
-            { label: 'Tugas 5 & 6', tipe: 'pdf', file: 'TugasAplikom5&6Rifdah25030630083.pdf',
+            { label: 'Tugas 5 & 6', file: 'TugasAplikom5&6Rifdah25030630083.pdf',
               extra: [['Berkas .pdf', 'TugasAplikom5&6Rifdah25030630083.pdf'],
                       ['Berkas .tex', 'TugasAplikom5&6Rifdah25030630083.pdf.tex'],
                       ['Berkas .en', 'TugasAplikom5&6Rifdah25030630083.pdf.en']],
-              galeri: true }
+              galeri: { judul: 'Catatan EMT (gambar)', awalan: 'Catatan_EMT_Plot2D (2)-', rentang: [[1,96]] } },
+            { label: 'Tugas 7 & 8', file: 'TugasAplikom7&8Rifdah25030630083.pdf',
+              extra: [['Berkas .pdf', 'TugasAplikom7&8Rifdah25030630083.pdf'],
+                      ['Berkas .tex', 'TugasAplikom7_8Rifdah25030630083.tex'],
+                      ['Berkas .en', 'TugasAplikom7_8Rifdah25030630083.en']],
+              galeri: { judul: 'Gambar hasil', awalan: 'TugasAplikom7_8Rifdah25030630083 (2)-', rentang: [[10,49]] } },
+            { label: 'Tugas 9 & 10', file: 'TugasAplikom9&10Rifdah25030630083.pdf',
+              extra: [['Berkas .pdf', 'TugasAplikom9&10Rifdah25030630083.pdf'],
+                      ['Berkas .tex', 'TugasAplikom9&10Rifdah25030630083.tex'],
+                      ['Berkas .en', 'TugasAplikom9&10Rifdah25030630083.en']] },
+            { label: 'Tugas 11 & 12', file: 'TugasAplikom11&12Rifdah25030630083.pdf',
+              extra: [['Berkas .pdf', 'TugasAplikom11&12Rifdah25030630083.pdf'],
+                      ['Berkas .tex', 'TugasAplikom11&12Rifdah25030630083.tex'],
+                      ['Berkas .en', 'TugasAplikom11&12Rifdah25030630083.en']],
+              galeri: { judul: 'Gambar hasil', awalan: 'TugasAplikom11_12Rifdah25030630083-', rentang: [[1,26],[69,97]] } },
+            { label: 'Tugas 13 & 14', file: 'TugasAplikom13&14Rifdah25030630083.pdf',
+              extra: [['Berkas .pdf', 'TugasAplikom13&14Rifdah25030630083.pdf'],
+                      ['Berkas .tex', 'TugasAplikom13&14Rifdah25030630083.tex'],
+                      ['Berkas .en', 'TugasAplikom13&14Rifdah25030630083.en']],
+              galeri: { judul: 'Gambar hasil', awalan: 'TugasAplikom13&14Rifdah25030630083-', rentang: [[1,53]] } }
         ];
-        const GAMBAR = Array.from({ length: 96 }, (_, k) => 'Catatan_EMT_Plot2D (2)-' + String(k + 1).padStart(3, '0') + '.png');
 
         const url = nama => encodeURI(nama).replace(/&/g, '%26').replace(/#/g, '%23');
         const pdfViewer = document.getElementById('pdfViewer');
@@ -149,27 +168,33 @@
         const dl = document.getElementById('downloadLink');
         const fb = document.getElementById('fallbackLink');
         const fileBar = document.getElementById('fileBar');
-        let galeriDimuat = false;
 
-        function tampilGaleri() {
+        function daftarGambar(g) {
+            const hasil = [];
+            g.rentang.forEach(([a, b]) => {
+                for (let n = a; n <= b; n++) hasil.push(g.awalan + String(n).padStart(3, '0') + '.png');
+            });
+            return hasil;
+        }
+
+        function tampilGaleri(t) {
             pdfViewer.style.display = 'none';
             pdfViewer.removeAttribute('src');
+            gallery.innerHTML = '';
             gallery.style.display = 'block';
-            if (!galeriDimuat) {
-                GAMBAR.forEach((g, k) => {
-                    const im = new Image();
-                    im.loading = 'lazy';
-                    im.alt = 'Catatan EMT halaman ' + (k + 1);
-                    im.src = url(g);
-                    gallery.appendChild(im);
-                });
-                galeriDimuat = true;
-            }
+            daftarGambar(t.galeri).forEach((g, k) => {
+                const im = new Image();
+                im.loading = 'lazy';
+                im.alt = t.label + ' - gambar ' + (k + 1);
+                im.src = url(g);
+                gallery.appendChild(im);
+            });
             gallery.scrollTop = 0;
         }
 
         function tampilPdf(t) {
             gallery.style.display = 'none';
+            gallery.innerHTML = '';
             pdfViewer.style.display = 'block';
             pdfViewer.src = url(t.file);
         }
@@ -185,7 +210,7 @@
             fb.href = url(t.file);
 
             if (t.galeri) {
-                [['pdf', 'Dokumen PDF'], ['galeri', 'Catatan EMT (gambar)']].forEach(([m, nama]) => {
+                [['pdf', 'Dokumen PDF'], ['galeri', t.galeri.judul]].forEach(([m, nama]) => {
                     const a = document.createElement('a');
                     a.href = '#';
                     a.textContent = nama;
@@ -195,7 +220,7 @@
                 });
             }
 
-            if (mode === 'galeri') tampilGaleri(); else tampilPdf(t);
+            if (mode === 'galeri') tampilGaleri(t); else tampilPdf(t);
 
             t.extra.forEach(([nama, f]) => {
                 const a = document.createElement('a');
